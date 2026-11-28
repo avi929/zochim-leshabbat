@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>זוכים לשבת עם אבא ואמא</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&family=Frank+Ruhl+Libre:wght@300;500;900&family=Assistant:wght@400;600&display=swap">
+<style>
+:root{--paper:#F3EADB;--card:#FFFDF8;--ink:#2B2118;--ink2:#5C4A3A;--muted:#8A7660;--wine:#7A1F2B;--wine2:#5A1520;--rule:#DCCDB4;--gold:#B08A4A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Assistant,sans-serif}
+body{min-height:100vh;padding-bottom:84px}
+.band{height:14px;background:repeating-linear-gradient(90deg,var(--wine) 0 6px,transparent 6px 12px);opacity:.85}
+.band2{height:3px;margin-top:4px;background:var(--wine);opacity:.85}
+.wrap{max-width:520px;margin:0 auto;padding:0 22px}
+.serif{font-family:'Frank Ruhl Libre',serif}
+.david{font-family:'David Libre',serif}
+.hero{text-align:center;padding:24px 0 0}
+.hero .fam{font-family:'David Libre',serif;font-size:14px;letter-spacing:.18em;color:var(--muted)}
+.hero h1{margin:6px 0 4px;font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:38px;line-height:1.05}
+.hero .sub{font-family:'Frank Ruhl Libre',serif;font-weight:300;font-size:16px;color:var(--ink2)}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--gold);margin:18px 0 0}
+.orn span{width:70px;height:1px;background:var(--gold)}
+.card{margin:18px 0 0;padding:22px;background:var(--card);border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule),0 10px 24px -18px rgba(43,33,24,.5)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lbl{font-size:13px;color:var(--muted)}
+.par{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:40px;line-height:1;color:var(--wine);margin:10px 0}
+.dash{height:1px;background:repeating-linear-gradient(90deg,var(--rule) 0 4px,transparent 4px 8px);margin:10px 0}
+.who{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:26px}
+.quip{margin:10px 0 0;font-family:'David Libre',serif;font-size:16px;line-height:1.55;color:var(--ink2)}
+.times{display:flex;justify-content:space-between;font-family:'David Libre',serif;color:var(--ink2);font-size:15px;margin:16px 0 0}
+.times b{color:var(--ink)}
+.btn{height:50px;border:1px solid var(--wine);background:var(--wine);color:#FFFDF8;font:600 16px Assistant,sans-serif;padding:0 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--wine)}
+.btn.small{height:40px;font-size:14px;padding:0 14px}
+.btn:disabled{opacity:.5;cursor:default}
+.sec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px;margin:24px 0 0}
+.sec h2{margin:0;font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:18px}
+.list .it{padding:13px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center}
+.date{text-align:center;font-family:'David Libre',serif;color:var(--ink2)}
+.date .d{font-size:24px;font-weight:700;line-height:1}
+.date .m{font-size:12px}
+.it.now .date{color:var(--wine)}
+.it .p{font-family:'Frank Ruhl Libre',serif;font-size:19px;font-weight:500}
+.it .tag{font:600 12px Assistant,sans-serif;color:var(--muted)}
+.it.now .tag{color:var(--wine)}
+.it .n{font-size:15px}
+.it .open{color:var(--muted)}
+.it.vac{opacity:.6}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--rule);margin:16px 0 0}
+.tabs button{height:40px;border:0;background:transparent;color:var(--ink2);font:15px Assistant,sans-serif;padding:0;cursor:pointer}
+.tabs button.on{border-bottom:2px solid var(--wine);color:var(--ink);font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--rule);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:173px;height:64px;border:0;background:transparent;font:15px Assistant,sans-serif;color:var(--ink2);cursor:pointer}
+nav button.on{color:var(--wine);font-weight:600;box-shadow:inset 0 3px 0 var(--wine)}
+.tally{font-family:'David Libre',serif;font-size:18px;color:var(--wine);letter-spacing:.1em}
+.note{font-family:'David Libre',serif;font-size:15px;line-height:1.55;color:var(--ink2);margin:14px 0 0}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;font-size:14px;max-width:90%;z-index:9}
+.modal{position:fixed;inset:0;background:rgba(43,33,24,.45);display:flex;align-items:flex-end;justify-content:center;z-index:8}
+.sheet{background:var(--paper);width:100%;max-width:520px;padding:22px 22px calc(22px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-family:'Frank Ruhl Libre',serif;font-size:22px}
+.sheet select,.sheet input{width:100%;height:48px;border:1px solid var(--rule);background:var(--card);font:16px Assistant,sans-serif;padding:0 12px;margin:6px 0 12px;color:var(--ink)}
+.sheet .acts{display:flex;gap:10px}
+.sheet .acts .btn{flex:1}
+.loading{text-align:center;padding:80px 0;font-family:'David Libre',serif;color:var(--muted)}
+.credit{display:inline-block;margin:12px 0 0;padding:6px 14px;border:1px solid var(--gold);font-family:'David Libre',serif;font-size:15px;color:var(--ink2)}
+.credit b{color:var(--wine);font-weight:700}
+.foot{text-align:center;margin:28px 0 0;font-family:'David Libre',serif;font-size:14px;color:var(--muted)}
+.foot b{color:var(--wine)}
+.me{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font:13px Assistant,sans-serif;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div><div class="band2" aria-hidden="true"></div>
+<main class="wrap" id="view"><div class="loading">טוען את לוח השבתות…</div></main>
+<nav aria-label="ניווט">
+  <button id="n-home" class="on">בית</button>
+  <button id="n-cal">לוח השבתות</button>
+  <button id="n-fair">מי זכה השנה</button>
+</nav>
+<script>
+// "זוכים לשבת עם אבא ואמא" — אפליקציית תורנות השבת של משפחת גרינברג (27.11.2026).
+// אותו יומן ואותם נתונים כמו התוכנה של אלחנן: הנתונים בקובץ בדרייב שלו, והשרת (Apps Script) ממזג שינויים לפי _u.
+// כאן: תצוגה חדשה, פרשות וזמני שבת מלוח מדויק (hebcal, ירושלים), ושמות זוגות.
+
+const SHAB = {"2026-11-07":{"c":"16:05","p":"חיי שרה","h":"17:23","hd":"כ״ז חשון תשפ״ז"},"2026-11-14":{"c":"16:00","p":"תולדות","h":"17:18","hd":"ד׳ כסלו תשפ״ז"},"2026-11-21":{"c":"15:57","p":"ויצא","h":"17:16","hd":"י״א כסלו תשפ״ז"},"2026-11-28":{"c":"15:55","p":"וישלח","h":"17:14","hd":"י״ח כסלו תשפ״ז"},"2026-12-05":{"c":"15:54","p":"וישב","h":"17:14","hd":"כ״ה כסלו תשפ״ז"},"2026-12-12":{"c":"15:55","p":"מקץ","h":"17:16","hd":"ב׳ טבת תשפ״ז"},"2026-12-19":{"c":"15:58","p":"ויגש","h":"17:18","hd":"ט׳ טבת תשפ״ז"},"2026-12-26":{"c":"16:01","p":"ויחי","h":"17:22","hd":"ט״ז טבת תשפ״ז"},"2027-01-02":{"c":"16:06","p":"שמות","h":"17:26","hd":"כ״ג טבת תשפ״ז"},"2027-01-09":{"c":"16:11","p":"וארא","h":"17:32","hd":"א׳ שבט תשפ״ז"},"2027-01-16":{"c":"16:17","p":"בא","h":"17:37","hd":"ח׳ שבט תשפ״ז"},"2027-01-23":{"c":"16:23","p":"בשלח","h":"17:43","hd":"ט״ו שבט תשפ״ז"},"2027-01-30":{"c":"16:30","p":"יתרו","h":"17:49","hd":"כ״ב שבט תשפ״ז"},"2027-02-06":{"c":"16:36","p":"משפטים","h":"17:55","hd":"כ״ט שבט תשפ״ז"},"2027-02-13":{"c":"16:42","p":"תרומה","h":"18:01","hd":"ו׳ אדר א׳ תשפ״ז"},"2027-02-20":{"c":"16:48","p":"תצוה","h":"18:06","hd":"י״ג אדר א׳ תשפ״ז"},"2027-02-27":{"c":"16:54","p":"כי תשא","h":"18:12","hd":"כ׳ אדר א׳ תשפ״ז"},"2027-03-06":{"c":"16:59","p":"ויקהל","h":"18:17","hd":"כ״ז אדר א׳ תשפ״ז"},"2027-03-13":{"c":"17:04","p":"פקודי","h":"18:22","hd":"ד׳ אדר ב׳ תשפ״ז"},"2027-03-20":{"c":"17:09","p":"ויקרא","h":"18:26","hd":"י״א אדר ב׳ תשפ״ז"},"2027-03-27":{"c":"18:14","p":"צו","h":"19:31","hd":"י״ח אדר ב׳ תשפ״ז"},"2027-04-03":{"c":"18:19","p":"שמיני","h":"19:36","hd":"כ״ה אדר ב׳ תשפ״ז"},"2027-04-10":{"c":"18:23","p":"תזריע","h":"19:41","hd":"ג׳ ניסן תשפ״ז"},"2027-04-17":{"c":"18:28","p":"מצרע","h":"19:47","hd":"י׳ ניסן תשפ״ז"},"2027-04-24":{"c":"18:33","h":"19:52","hd":"י״ז ניסן תשפ״ז"},"2027-05-01":{"c":"18:38","p":"אחרי מות","h":"19:58","hd":"כ״ד ניסן תשפ״ז"},"2027-05-08":{"c":"18:43","p":"קדשים","h":"20:03","hd":"א׳ אייר תשפ״ז"},"2027-05-15":{"c":"18:48","p":"אמור","h":"20:09","hd":"ח׳ אייר תשפ״ז"},"2027-05-22":{"c":"18:52","p":"בהר","h":"20:14","hd":"ט״ו אייר תשפ״ז"},"2027-05-29":{"c":"18:57","p":"בחקתי","h":"20:19","hd":"כ״ב אייר תשפ״ז"},"2027-06-05":{"c":"19:01","p":"במדבר","h":"20:24","hd":"כ״ט אייר תשפ״ז"},"2027-06-12":{"c":"19:04","p":"נשא","h":"20:27","hd":"ז׳ סיון תשפ״ז"},"2027-06-19":{"c":"19:06","p":"בהעלתך","h":"20:30","hd":"י״ד סיון תשפ״ז"},"2027-06-26":{"c":"19:08","p":"שלחלך","h":"20:31","hd":"כ״א סיון תשפ״ז"},"2027-07-03":{"c":"19:08","p":"קרח","h":"20:31","hd":"כ״ח סיון תשפ״ז"},"2027-07-10":{"c":"19:07","p":"חקת","h":"20:29","hd":"ה׳ תמוז תשפ״ז"},"2027-07-17":{"c":"19:05","p":"בלק","h":"20:26","hd":"י״ב תמוז תשפ״ז"},"2027-07-24":{"c":"19:02","p":"פינחס","h":"20:22","hd":"י״ט תמוז תשפ״ז"},"2027-07-31":{"c":"18:57","p":"מטותמסעי","h":"20:17","hd":"כ״ו תמוז תשפ״ז"},"2027-08-07":{"c":"18:51","p":"דברים","h":"20:10","hd":"ד׳ אב תשפ״ז"},"2027-08-14":{"c":"18:45","p":"ואתחנן","h":"20:03","hd":"י״א אב תשפ״ז"},"2027-08-21":{"c":"18:37","p":"עקב","h":"19:54","hd":"י״ח אב תשפ״ז"},"2027-08-28":{"c":"18:29","p":"ראה","h":"19:46","hd":"כ״ה אב תשפ״ז"},"2027-09-04":{"c":"18:21","p":"שופטים","h":"19:37","hd":"ב׳ אלול תשפ״ז"},"2027-09-11":{"c":"18:12","p":"כיתצא","h":"19:27","hd":"ט׳ אלול תשפ״ז"},"2027-09-18":{"c":"18:02","p":"כיתבוא","h":"19:18","hd":"ט״ז אלול תשפ״ז"},"2027-09-25":{"c":"17:53","p":"נצביםוילך","h":"19:09","hd":"כ״ג אלול תשפ״ז"},"2027-10-02":{"c":"17:44","hd":"א׳ תשרי תשפ״ח"},"2027-10-09":{"c":"17:35","p":"האזינו","h":"18:51","hd":"ח׳ תשרי תשפ״ח"},"2027-10-16":{"c":"17:27","h":"18:43","hd":"ט״ו תשרי תשפ״ח"},"2027-10-23":{"c":"17:19","h":"18:35","hd":"כ״ב תשרי תשפ״ח"},"2027-10-30":{"c":"17:12","p":"בראשית","h":"18:29","hd":"כ״ט תשרי תשפ״ח"},"2027-11-06":{"c":"16:06","p":"נח","h":"17:23","hd":"ו׳ חשון תשפ״ח"},"2027-11-13":{"c":"16:01","p":"לךלך","h":"17:19","hd":"י״ג חשון תשפ״ח"},"2027-11-20":{"c":"15:58","p":"וירא","h":"17:16","hd":"כ׳ חשון תשפ״ח"},"2027-11-27":{"c":"15:55","p":"חיי שרה","h":"17:15","hd":"כ״ז חשון תשפ״ח"},"2027-12-04":{"c":"15:54","p":"תולדות","h":"17:14","hd":"ד׳ כסלו תשפ״ח"},"2027-12-11":{"c":"15:55","p":"ויצא","h":"17:15","hd":"י״א כסלו תשפ״ח"},"2027-12-18":{"c":"15:57","p":"וישלח","h":"17:18","hd":"י״ח כסלו תשפ״ח"},"2027-12-25":{"c":"16:00","p":"וישב","h":"17:21","hd":"כ״ה כסלו תשפ״ח"},"2028-01-01":{"c":"16:05","p":"מקץ","h":"17:26","hd":"ב׳ טבת תשפ״ח"},"2028-01-08":{"c":"16:10","p":"ויגש","h":"17:31","hd":"ט׳ טבת תשפ״ח"},"2028-01-15":{"c":"16:16","p":"ויחי","h":"17:36","hd":"ט״ז טבת תשפ״ח"},"2028-01-22":{"c":"16:22","p":"שמות","h":"17:42","hd":"כ״ג טבת תשפ״ח"},"2028-01-29":{"c":"16:29","p":"וארא","h":"17:48","hd":"א׳ שבט תשפ״ח"},"2028-02-05":{"c":"16:35","p":"בא","h":"17:54","hd":"ח׳ שבט תשפ״ח"},"2028-02-12":{"c":"16:41","p":"בשלח","h":"18:00","hd":"ט״ו שבט תשפ״ח"},"2028-02-19":{"c":"16:47","p":"יתרו","h":"18:05","hd":"כ״ב שבט תשפ״ח"},"2028-02-26":{"c":"16:53","p":"משפטים","h":"18:11","hd":"כ״ט שבט תשפ״ח"},"2028-03-04":{"c":"16:58","p":"תרומה","h":"18:16","hd":"ו׳ אדר תשפ״ח"},"2028-03-11":{"c":"17:03","p":"תצוה","h":"18:21","hd":"י״ג אדר תשפ״ח"},"2028-03-18":{"c":"17:08","p":"כי תשא","h":"18:26","hd":"כ׳ אדר תשפ״ח"},"2028-03-25":{"c":"18:13","p":"ויקהלפקודי","h":"19:30","hd":"כ״ז אדר תשפ״ח"},"2028-04-01":{"c":"18:18","p":"ויקרא","h":"19:35","hd":"ה׳ ניסן תשפ״ח"},"2028-04-08":{"c":"18:22","p":"צו","h":"19:41","hd":"י״ב ניסן תשפ״ח"},"2028-04-15":{"c":"18:27","h":"19:46","hd":"י״ט ניסן תשפ״ח"},"2028-04-22":{"c":"18:32","p":"שמיני","h":"19:51","hd":"כ״ו ניסן תשפ״ח"},"2028-04-29":{"c":"18:37","p":"תזריעמצרע","h":"19:57","hd":"ג׳ אייר תשפ״ח"},"2028-05-06":{"c":"18:42","p":"אחרי מותקדשים","h":"20:02","hd":"י׳ אייר תשפ״ח"},"2028-05-13":{"c":"18:47","p":"אמור","h":"20:08","hd":"י״ז אייר תשפ״ח"},"2028-05-20":{"c":"18:52","p":"בהרבחקתי","h":"20:13","hd":"כ״ד אייר תשפ״ח"},"2028-05-27":{"c":"18:56","p":"במדבר","h":"20:18","hd":"ב׳ סיון תשפ״ח"},"2028-06-03":{"c":"19:00","p":"נשא","h":"20:23","hd":"ט׳ סיון תשפ״ח"},"2028-06-10":{"c":"19:03","p":"בהעלתך","h":"20:27","hd":"ט״ז סיון תשפ״ח"},"2028-06-17":{"c":"19:06","p":"שלחלך","h":"20:29","hd":"כ״ג סיון תשפ״ח"},"2028-06-24":{"c":"19:08","p":"קרח","h":"20:31","hd":"ל׳ סיון תשפ״ח"},"2028-07-01":{"c":"19:08","p":"חקת","h":"20:31","hd":"ז׳ תמוז תשפ״ח"},"2028-07-08":{"c":"19:07","p":"בלק","h":"20:29","hd":"י״ד תמוז תשפ״ח"},"2028-07-15":{"c":"19:06","p":"פינחס","h":"20:27","hd":"כ״א תמוז תשפ״ח"},"2028-07-22":{"c":"19:02","p":"מטותמסעי","h":"20:23","hd":"כ״ח תמוז תשפ״ח"},"2028-07-29":{"c":"18:58","p":"דברים","h":"20:18","hd":"ו׳ אב תשפ״ח"},"2028-08-05":{"c":"18:52","p":"ואתחנן","h":"20:11","hd":"י״ג אב תשפ״ח"},"2028-08-12":{"c":"18:46","p":"עקב","h":"20:04","hd":"כ׳ אב תשפ״ח"},"2028-08-19":{"c":"18:39","p":"ראה","h":"19:56","hd":"כ״ז אב תשפ״ח"},"2028-08-26":{"c":"18:31","p":"שופטים","h":"19:47","hd":"ד׳ אלול תשפ״ח"}};
+
+const COUPLES = [
+  { name: 'אלחנן וחיה', key: 'אלחנן', alias: ['אלחנן', 'חיה'] },
+  { name: 'אבי ואלה', key: 'אבי', alias: ['אבי', 'אבי גרינברג', 'אלה', 'אלה גרינברג'] },
+  { name: 'בועז ואביגיל', key: 'בועז', alias: ['בועז', 'בועז גרינברג', 'אביגיל'] },
+  { name: 'אלי ושרה', key: 'אלי ושרה', alias: ['אלי', 'שרה', 'אלי ושרה'] },
+  { name: 'עמיחי וציפי', key: 'עמיחי וציפי', alias: ['עמיחי', 'ציפי', 'עמיחי וציפי'] },
+  { name: 'יהודית וברוך', key: 'יהודית וברוך דיקמן', alias: ['יהודית', 'ברוך', 'יהודית וברוך דיקמן'] },
+  { name: 'מאיר ואילת', key: 'מאיר', alias: ['מאיר', 'מאיר גרינברג', 'אילת', 'איילת', 'מאיר ואיילת'] },
+];
+const coupleOf = (n) => { const t = String(n).trim(); const c = COUPLES.find((x) => x.alias.includes(t)); return c ? c.name : t; };
+
+const QUIPS = {
+  'וישלח': '״וַיִּשְׁלַח יַעֲקֹב מַלְאָכִים״ — יעקב שלח מלאכים. אנחנו שולחים את {X}.',
+  'וישב': '״וַיֵּשֶׁב יַעֲקֹב״ — יעקב ישב. השבת יושבים אצל אבא ואמא: {X}.',
+  'מקץ': '״וַיְהִי מִקֵּץ שְׁנָתַיִם יָמִים״ — יוסף חיכה שנתיים. אבא ואמא מחכים רק שבוע.',
+  'ויגש': '״וַיִּגַּשׁ אֵלָיו יְהוּדָה״ — יהודה ניגש. השבת ניגשים לשולחן של אבא ואמא: {X}.',
+  'ויחי': '״וַיְחִי יַעֲקֹב״ — ויחי. ואנחנו חיים מהקוגל של אמא.',
+  'שמות': '״וְאֵלֶּה שְׁמוֹת״ — ואלה השמות של השבוע: {X}.',
+  'וארא': '״וָאֵרָא״ — ונראה אותם השבת אצל אבא ואמא.',
+  'בא': '״בֹּא אֶל פַּרְעֹה״ — בואו אל אבא ואמא.',
+  'בשלח': '״אָז יָשִׁיר״ — שבת שירה. מישהו מביא את הזמירות.',
+  'יתרו': '״וַיִּשְׁמַע יִתְרוֹ״ — יתרו שמע ובא. גם {X} שמעו ובאים.',
+  'משפטים': '״וְאֵלֶּה הַמִּשְׁפָּטִים״ — פסק הדין של השבוע: {X}. ערעורים לא יתקבלו.',
+  'תרומה': '״וְיִקְחוּ לִי תְּרוּמָה״ — התרומה של השבוע לשולחן של אבא ואמא.',
+  'תצוה': '״וְאַתָּה תְּצַוֶּה״ — ואמא מצווה: לבוא רעבים.',
+};
+
+// ── גיבוב קוד העריכה — זהה לתוכנה המקורית, כדי שאותו קוד יעבוד בשתיהן ──
+function t1(e){let t=3735928559,n=1103547991;for(let r=0;r<e.length;r++){const l=e.charCodeAt(r);t=Math.imul(t^l,2654435761);n=Math.imul(n^l,1597334677)}t=Math.imul(t^t>>>16,2246822507)^Math.imul(n^n>>>13,3266489909);n=Math.imul(n^n>>>16,2246822507)^Math.imul(t^t>>>13,3266489909);return(4294967296*(2097151&n)+(t>>>0)).toString(36)}
+const fp = (e) => t1('shabbat:' + e);
+
+// ── גישה לשרת ──
+// שלושה מצבים: בתוך Apps Script (google.script.run), בדיקה מקומית (mock.json), ובכתובת רגילה (JSON מול ה-API).
+const API = 'https://script.google.com/macros/s/AKfycbzw9CuFzx-Y1VGoUZN0kUpF6p10VHndMg9HNxJ5uC5HhUYfHkgNqObkLe0_VPGA0NEl/exec';
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const inGas = () => window.google && google.script && google.script.run;
+const code = () => { try { return localStorage.getItem('rota_code') || ''; } catch { return ''; } };
+const api = {
+  get() {
+    if (inGas()) return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).apiGet());
+    if (LOCAL) return fetch('mock.json').then((r) => r.json()).then((j) => j.doc || j);
+    return fetch(API + '?api=get').then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); return j.doc; });
+  },
+  save(doc) {
+    if (inGas()) return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).apiSave(doc, code()));
+    if (LOCAL) { console.log('[mock] save', doc); return Promise.resolve(doc); }
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ doc, code: code() }) })
+      .then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); return j.doc; });
+  },
+};
+
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+// במוצאי שבת (אחרי צאת השבת) השבת שעברה כבר לא "הקרובה"
+const today = () => {
+  const d = new Date(), k = d.toLocaleDateString('sv-SE'), out = (SHAB[k] && SHAB[k].h) || '19:00';
+  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (d.getDay() === 6 && hm >= out) d.setDate(d.getDate() + 1);
+  return d.toLocaleDateString('sv-SE');
+};
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+let DOC = null, TAB = 'home', CAL = 'all';
+const me = () => ls.get('rota_me') || '';
+
+function info(s) {
+  const t = SHAB[s.dateStr] || {};
+  const hd = t.hd || s.hebrewDateStr || '';
+  const [d, m] = hd.split(' ');
+  return { parasha: t.p || s.parasha || 'שבת חג', hd, day: d || '', month: m || '', candle: t.c, havdala: t.h };
+}
+const names = (s) => [...new Set((s.assignedNames || []).map(coupleOf))];
+const upcoming = () => (DOC.shabbatot || []).filter((s) => s.dateStr >= today()).sort((a, b) => (a.dateStr < b.dateStr ? -1 : 1));
+const joinNames = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' ו' + a[a.length - 1]);
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+function home() {
+  const up = upcoming(); const s = up[0];
+  if (!s) return '<div class="loading">אין שבתות ביומן</div>';
+  const i = info(s), n = names(s), who = joinNames(n);
+  const quip = n.length ? (QUIPS[i.parasha] || 'השבת זוכים לשבת עם אבא ואמא.').replace('{X}', who) : '';
+  const next = up.slice(1, 4).map(row).join('');
+  return `
+  <section class="hero"><div class="fam">משפחת גרינברג</div><h1>זוכים לשבת<br>עם אבא ואמא</h1><div class="sub">זכות, לא תורנות</div>
+    <div class="credit">היומן נבנה באהבה על ידי <b>אלחנן</b></div></section>
+  <div class="orn" aria-hidden="true"><span></span><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 17c0-3 2-5 2-7 1 2 2 3 2 5a2 2 0 0 1-4 2Z"/><path d="M28 17c0-3 2-5 2-7 1 2 2 3 2 5a2 2 0 0 1-4 2Z"/><path d="M20 21v18M30 21v18"/><path d="M14 40h20"/></svg><span></span></div>
+  <article class="card">
+    <div class="row"><span class="lbl">השבת הקרובה</span><span class="david" style="font-size:15px;color:var(--ink2)">${esc(i.hd)}</span></div>
+    <div class="par">${esc(i.parasha)}</div>
+    <div class="dash"></div>
+    ${s.isVacation ? '<div class="who">אבא ואמא לא בבית השבת</div>' : n.length
+      ? `<div class="lbl">השבת זוכים</div><div class="who">${esc(who)}</div><p class="quip">${esc(quip)}</p>`
+      : `<div class="lbl">השבת</div><div class="who" style="color:var(--wine)">עוד מחכה לזוכים</div>${claimBtn(s)}`}
+  </article>
+  ${i.candle ? `<div class="times"><span>הדלקת נרות <b>${i.candle}</b></span><span>צאת השבת <b>${i.havdala || ''}</b></span></div>` : ''}
+  <div class="sec"><h2>השבתות הבאות</h2><button class="me" style="margin:0" data-go="cal">ללוח המלא</button></div>
+  <div class="list">${next}</div>
+  <button class="me" data-act="who">${me() ? 'אנחנו: ' + esc(me()) + ' · שינוי' : 'מי אנחנו? לבחירה'}</button>`;
+}
+
+function claimBtn(s) {
+  if (s.isVacation || s.dateStr < today()) return '';
+  const mine = me() && names(s).includes(me());
+  if (mine) return `<button class="btn small ghost" data-act="drop" data-id="${esc(s.id)}">ביטול</button>`;
+  if (!names(s).length) return `<button class="btn small" data-act="claim" data-id="${esc(s.id)}">אנחנו באים</button>`;
+  return '';
+}
+
+function row(s) {
+  const i = info(s), n = names(s);
+  const isNow = s === upcoming()[0];
+  const tag = isNow ? ' · השבת' : (i.parasha === 'וישב' && i.hd.includes('כסלו') && /כ״[ה-ט]/.test(i.day) ? ' · שבת חנוכה' : '');
+  const who = s.isVacation ? '<span class="n" style="font-style:italic">אבא ואמא לא בבית</span>'
+    : n.length ? `<span class="n">${esc(joinNames(n))}</span>` : '<span class="n open">עוד מחכה לזוכים</span>';
+  return `<div class="it${isNow ? ' now' : ''}${s.isVacation ? ' vac' : ''}">
+    <div class="date"><div class="d">${esc(i.day)}</div><div class="m">${esc(i.month)}</div></div>
+    <div><div class="p">${esc(i.parasha)}<span class="tag">${tag}</span></div>${who}</div>
+    <div>${claimBtn(s)}</div></div>`;
+}
+
+function cal() {
+  let list = upcoming();
+  if (CAL === 'open') list = list.filter((s) => !names(s).length && !s.isVacation);
+  if (CAL === 'mine') list = list.filter((s) => me() && names(s).includes(me()));
+  const tab = (k, t) => `<button class="${CAL === k ? 'on' : ''}" data-cal="${k}">${t}</button>`;
+  return `<div style="padding:20px 0 0"><div class="serif" style="font-weight:900;font-size:28px">לוח השבתות</div></div>
+  <div class="tabs">${tab('all', 'כל השבתות')}${tab('open', 'מחכות לזוכים')}${tab('mine', 'השבתות שלנו')}</div>
+  <div class="list">${list.map(row).join('') || '<p class="note">אין כאן שבתות.</p>'}</div>
+  ${CAL === 'mine' && !me() ? '<button class="me" data-act="who">כדי לראות את השבתות שלכם — בחרו מי אתם</button>' : ''}
+  <p class="note">לחיצה על ״אנחנו באים״ רושמת אתכם מיד ביומן המשותף.</p>`;
+}
+
+function fair() {
+  const cnt = {};
+  for (const s of DOC.shabbatot || []) for (const n of names(s)) cnt[n] = (cnt[n] || 0) + 1;
+  const rows = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  const tally = (n) => '|||| '.repeat(Math.floor(n / 5)) + '|'.repeat(n % 5);
+  return `<div style="padding:22px 0 0"><div class="serif" style="font-weight:900;font-size:30px">מי זכה השנה</div>
+    <div class="david" style="font-size:15px;color:var(--ink2)">שבתות אצל אבא ואמא בלוח</div></div>
+  <div class="list" style="border-top:1px solid var(--ink);margin-top:14px">${rows.map(([n, c]) =>
+    `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n" style="font-size:16px">${esc(n)}</span><span class="tally" title="${c}">${tally(c)}</span></div>`).join('')}</div>
+  <p class="note">כמעט תיקו. אבא ואמא מרוצים.</p>
+  <div class="orn" aria-hidden="true" style="margin-top:22px"><span style="width:90px"></span><span style="width:6px;height:6px;transform:rotate(45deg);background:var(--gold)"></span><span style="width:90px"></span></div>
+  <div style="padding:18px 0 0"><div class="serif" style="font-weight:900;font-size:24px">שמחות במשפחה</div>
+  <p class="note">ימי הולדת, מסיבת חנוכה ושמחות — בקרוב כאן, עם תזכורת לקבוצה הראשית.</p></div>`;
+}
+
+function render() {
+  const v = document.getElementById('view');
+  v.innerHTML = (TAB === 'home' ? home() : TAB === 'cal' ? cal() : fair())
+    + '<div class="foot">יומן התורנות של משפחת גרינברג · נבנה על ידי <b>אלחנן</b></div>';
+  for (const [id, t] of [['n-home', 'home'], ['n-cal', 'cal'], ['n-fair', 'fair']]) document.getElementById(id).classList.toggle('on', TAB === t);
+  window.scrollTo(0, 0);
+}
+
+function sheet(html, onOk) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet" role="dialog">${html}<div class="acts"><button class="btn" data-ok>אישור</button><button class="btn ghost" data-cancel>ביטול</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', (e) => {
+    if (e.target === m || e.target.hasAttribute('data-cancel')) m.remove();
+    if (e.target.hasAttribute('data-ok')) { if (onOk(m) !== false) m.remove(); }
+  });
+  const f = m.querySelector('select,input'); if (f) f.focus();
+}
+
+function chooseMe(then) {
+  const opts = COUPLES.map((c) => `<option ${me() === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  sheet(`<h3>מי אנחנו?</h3><label class="lbl" for="mesel">נשמר רק בטלפון הזה</label><select id="mesel">${opts}</select>`, (m) => {
+    ls.set('rota_me', m.querySelector('#mesel').value); render(); if (then) setTimeout(then, 50);
+  });
+}
+
+function unlocked() { const k = DOC.access && DOC.access.key; return !k || ls.get('shabbat_unlocked') === k; }
+function unlock(then) {
+  sheet('<h3>קוד העריכה של המשפחה</h3><label class="lbl" for="code">אותו קוד כמו בתוכנה של אלחנן</label><input id="code" type="password" inputmode="numeric" autocomplete="off">', (m) => {
+    const c = m.querySelector('#code').value.trim();
+    if (fp(c) !== DOC.access.key) { toast('הקוד שגוי'); return false; }
+    ls.set('shabbat_unlocked', DOC.access.key); ls.set('rota_code', c); then();
+  });
+}
+
+async function change(id, add) {
+  if (!me()) return chooseMe(() => change(id, add));
+  if (!unlocked()) return unlock(() => change(id, add));
+  const s = DOC.shabbatot.find((x) => x.id === id); if (!s) return;
+  const c = COUPLES.find((x) => x.name === me());
+  // שם המשתתף ביומן: הראשון מהכינויים שכבר קיים ברשימת המשתתפים — כדי לא ליצור משתתף כפול
+  const existing = c && [c.key, ...c.alias].find((a) => (DOC.participants || []).some((x) => x.name === a));
+  const pname = existing || (c ? c.key : me());
+  let p = (DOC.participants || []).find((x) => x.name === pname);
+  if (!p && add) { p = { id: 'p_' + Date.now() + '_0', name: pname, phone: '', email: '', _u: Date.now() }; DOC.participants.push(p); }
+  const myAliases = c ? c.alias : [me()];
+  let nm = (s.assignedNames || []).filter((n) => !myAliases.includes(String(n).trim()));
+  let ids = (s.assignedIds || []).filter((x) => { const pp = DOC.participants.find((q) => q.id === x); return !pp || !myAliases.includes(pp.name); });
+  if (add) { nm.push(pname); ids.push(p.id); }
+  Object.assign(s, { assignedNames: nm, assignedIds: ids, _sig: nm.join('|'), _u: Date.now() });
+  const par = info(s).parasha;
+  DOC.log = [{ id: 'l_' + Date.now(), at: Date.now(), who: me(), text: `פרשת ${par}: ${add ? '+' : '−'} ${pname}` }, ...(DOC.log || [])].slice(0, 100);
+  render();
+  try { const merged = await api.save({ participants: DOC.participants, shabbatot: DOC.shabbatot, deleted: DOC.deleted || {}, log: DOC.log, access: DOC.access }); if (merged && merged.shabbatot) DOC = merged; render(); toast(add ? 'נרשמתם. תודה, אבא ואמא ישמחו!' : 'בוטל'); }
+  catch (e) { toast('השמירה נכשלה — נסו שוב'); }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'n-home') { TAB = 'home'; render(); }
+  else if (b.id === 'n-cal') { TAB = 'cal'; render(); }
+  else if (b.id === 'n-fair') { TAB = 'fair'; render(); }
+  else if (b.dataset.go === 'cal') { TAB = 'cal'; render(); }
+  else if (b.dataset.cal) { CAL = b.dataset.cal; render(); }
+  else if (b.dataset.act === 'who') chooseMe();
+  else if (b.dataset.act === 'claim') change(b.dataset.id, true);
+  else if (b.dataset.act === 'drop') change(b.dataset.id, false);
+});
+
+api.get().then((d) => { DOC = d || { participants: [], shabbatot: [] }; render(); })
+  .catch(() => { document.getElementById('view').innerHTML = '<div class="loading">לא הצלחנו לטעון את הלוח. נסו לרענן.</div>'; });
+</script>
+</body>
+</html>
