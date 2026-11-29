@@ -88,6 +88,7 @@ nav button.on{color:var(--wine);font-weight:600;box-shadow:inset 0 3px 0 var(--w
 .grid .wd{font:600 12px Assistant,sans-serif;color:var(--muted);text-align:center;padding:6px 0;border-left:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .grid .c{min-height:64px;padding:4px 3px;border-left:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--card);overflow:hidden}
 .grid .c.x{background:transparent}
+.grid .c[data-day],.grid .c[data-open]{cursor:pointer}
 .grid .c .g{font-size:13px;font-weight:600;line-height:1}
 .grid .c .h{font-family:'David Libre',serif;font-size:11px;color:var(--muted);line-height:1.2}
 .grid .c .e{font:600 9.5px/1.2 Assistant,sans-serif;color:var(--gold);margin-top:2px}
@@ -333,7 +334,7 @@ function month() {
     const s = byDate[k];
     let who = '';
     if (s) { const n = names(s); who = s.isVacation ? '<div class="who2 vac">לא בבית</div>' : n.length ? `<div class="who2">${esc(n.join(' · '))}</div>` : (k >= today() ? '<div class="who2 open">מחכה</div>' : ''); }
-    cells += `<div class="c${s ? ' sh' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ''}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${ev}${sm}${who}</div>`;
+    cells += `<div class="c${s ? ' sh' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ` data-day="${k}"`}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${ev}${sm}${who}</div>`;
   }
   const list = (DOC.shabbatot || []).filter((s) => s.dateStr.startsWith(MONTH)).sort((a, b) => (a.dateStr < b.dateStr ? -1 : 1));
   return `<div class="mh"><button data-mon="1" ${MONTH >= hi ? 'disabled' : ''} aria-label="החודש הבא">›</button>
@@ -392,7 +393,8 @@ function openShabbat(id) {
       ${s.isVacation ? '<b>אבא ואמא לא בבית השבת</b>' : n.length ? `זוכים: <b>${esc(joinNames(n))}</b>` : '<span style="color:var(--wine)">עוד מחכה לזוכים</span>'}</div>
     <div class="stack">${claimBtn(s).replace('btn small', 'btn')}
       ${past ? '' : `<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(googleCal(s))}" target="_blank" rel="noopener">הוספה ליומן גוגל</a>
-      <button class="btn ghost" data-act="ics" data-id="${esc(s.id)}">קובץ ליומן (אייפון ואחרים)</button>`}</div>
+      <button class="btn ghost" data-act="ics" data-id="${esc(s.id)}">קובץ ליומן (אייפון ואחרים)</button>`}
+      <button class="btn ghost" data-act="dayadd" data-day="${esc(s.dateStr)}">+ אירוע משפחתי בתאריך הזה</button></div>
     ${isOrg() && !past ? `<div class="org"><div class="lbl">למארגן</div><div class="stack"><button class="btn ghost" data-act="vac" data-id="${esc(s.id)}">${s.isVacation ? 'ביטול: אבא ואמא כן בבית' : 'סימון: אבא ואמא לא בבית'}</button></div></div>` : ''}
     <div class="acts" style="margin-top:12px"><button class="btn ghost" data-cancel>סגירה</button></div></div>`;
   document.body.appendChild(m);
@@ -563,16 +565,19 @@ function editKid(id, presetName, presetParent) {
   if (del) del.addEventListener('click', (e) => { e.stopPropagation(); m.remove(); saveExtra((x) => { x.kids = x.kids.filter((y) => y.id !== k.id); x.deleted[k.id] = Date.now(); }, 'נמחק'); });
 }
 
-function editSimcha(id) {
+const addOnDay = (k) => editSimcha('', { date: k, hd: (DAYS[k] || {}).hd || '', kind: 'event' });
+function editSimcha(id, p) {
+  p = p || {};
   const x = id && EX().simchas.find((y) => y.id === id);
-  const isHe = x ? !!x.hd : true, hy0 = x && x.hy || '';
-  const hd0 = x && x.hd ? x.hd.split(' ')[0] : '', hm0 = x && x.hd ? x.hd.split(' ').slice(1).join(' ') : '';
-  const m = sheet(`<h3>${x ? 'עריכת שמחה' : 'שמחה חדשה'}</h3>
+  const isHe = x ? !!x.hd : !p.date, hy0 = x && x.hy || '';
+  const hdS = x ? x.hd : p.hd;
+  const hd0 = hdS ? hdS.split(' ')[0] : '', hm0 = hdS ? hdS.split(' ').slice(1).join(' ') : '';
+  const m = sheet(`<h3>${x ? 'עריכת שמחה' : p.date ? 'אירוע ב' + esc(fmtDate(p.date)) : 'שמחה חדשה'}</h3>
     <label class="lbl" for="stitle">מה השמחה</label><input id="stitle" value="${esc(x ? x.title : '')}" placeholder="למשל: יום הולדת לסבא, מסיבת חנוכה">
-    <label class="lbl" for="skind">סוג</label><select id="skind">${KINDS.map(([k, ic, t]) => `<option value="${k}" ${x && x.kind === k ? 'selected' : ''}>${ic} ${t}</option>`).join('')}</select>
+    <label class="lbl" for="skind">סוג</label><select id="skind">${KINDS.map(([k, ic, t]) => `<option value="${k}" ${(x ? x.kind : p.kind) === k ? 'selected' : ''}>${ic} ${t}</option>`).join('')}</select>
     <div class="vw" style="margin:0 0 10px"><button type="button" class="${isHe ? 'on' : ''}" data-st="he">תאריך עברי · כל שנה</button><button type="button" class="${isHe ? '' : 'on'}" data-st="g">תאריך לועזי</button></div>
     <div id="she" style="display:${isHe ? 'flex' : 'none'};gap:8px;flex-wrap:wrap"><select id="shd" style="flex:1">${HDAYS.map((d) => `<option ${d === hd0 ? 'selected' : ''}>${d}</option>`).join('')}</select><select id="shm" style="flex:1">${HMONTHS.map((mo) => `<option ${mo === hm0 ? 'selected' : ''}>${mo}</option>`).join('')}</select><input id="shy" style="flex:1 1 100%" value="${esc(hy0)}" placeholder="שנה עברית, לא חובה (למשל תשל״ו) — לחישוב הגיל"></div>
-    <div id="sg" style="display:${isHe ? 'none' : 'block'}"><input id="sdate" type="date" value="${esc(x && x.date || '')}"><label class="lbl" style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px"><input id="syear" type="checkbox" style="width:auto;height:auto;margin:0" ${!x || x.yearly ? 'checked' : ''}> חוזר כל שנה</label></div>
+    <div id="sg" style="display:${isHe ? 'none' : 'block'}"><input id="sdate" type="date" value="${esc(x ? x.date || '' : p.date || '')}"><label class="lbl" style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px"><input id="syear" type="checkbox" style="width:auto;height:auto;margin:0" ${x ? (x.yearly ? 'checked' : '') : (p.date ? '' : 'checked')}> חוזר כל שנה</label></div>
     <label class="lbl" for="snote">הערה (לא חובה)</label><input id="snote" value="${esc(x && x.note || '')}" placeholder="שעה, מקום, מי מארח">
     ${x ? '<button class="me" style="color:var(--wine);margin:0 0 12px" data-sdel>מחיקה</button>' : ''}`, (mm) => {
     const title = mm.querySelector('#stitle').value.trim(), he = mm.querySelector('#she').style.display !== 'none';
@@ -675,6 +680,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) {
     const sm = e.target.closest('[data-simcha]'); if (sm && !e.target.closest('.modal')) return editSimcha(sm.dataset.simcha);
+    const dd = e.target.closest('[data-day]'); if (dd && !e.target.closest('.modal')) return addOnDay(dd.dataset.day);
     const o = e.target.closest('[data-open]'); if (o && !e.target.closest('a')) openShabbat(o.dataset.open); return;
   }
   if (b.id === 'n-home') { TAB = 'home'; render(); }
@@ -682,6 +688,7 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'n-fair') { TAB = 'fair'; render(); }
   else if (b.id === 'n-fam' || b.dataset.go === 'fam') { TAB = 'fam'; render(); }
   else if (b.dataset.act === 'simadd') editSimcha('');
+  else if (b.dataset.act === 'dayadd') addOnDay(b.dataset.day);
   else if (b.dataset.kup) moveKidUp(b.dataset.kup);
   else if (b.dataset.kid) editKid(b.dataset.kid);
   else if (b.dataset.kidadd) editKid('', '', b.dataset.kidadd);
