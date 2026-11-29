@@ -478,12 +478,24 @@ const nextOcc = (x) => occurrences(x, today(), addDays(today(), 400))[0] || '';
 const fmtDate = (k) => { const g = new Date(k + 'T12:00:00'); return `${['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][g.getDay()]}, ${g.getDate()} ב${GMONTHS[g.getMonth()]}${DAYS[k] ? ' · ' + DAYS[k].hd : ''}`; };
 const inDays = (k) => { const n = Math.round((new Date(k + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5); return n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים'; };
 const canEdit = (x) => isOrg() || (x.by && x.by === me());
+// 29.11 אבי: יום הולדת תמיד לפי התאריך העברי; הלועזי רק בסוגריים, לשנה הנוכחית
+const HEB_ONLY = ['birthday', 'yahrzeit'];
+const GEM = { 'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5, 'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10, 'כ': 20, 'ך': 20, 'ל': 30, 'מ': 40, 'ם': 40, 'נ': 50, 'ן': 50, 'ס': 60, 'ע': 70, 'פ': 80, 'ף': 80, 'צ': 90, 'ץ': 90, 'ק': 100, 'ר': 200, 'ש': 300, 'ת': 400 };
+const hebYearNum = (t) => { let n = 0; for (const c of String(t || '')) n += GEM[c] || 0; return n ? (n < 1000 ? 5000 + n : n) : 0; };
+// השנה העברית של תאריך לועזי k, כשידוע החודש העברי שלו
+const hebYearOf = (k, hm) => { const g = new Date(k + 'T12:00:00'); return g.getFullYear() + ((g.getMonth() >= 8 && ['תשרי', 'חשון', 'כסלו', 'טבת'].includes(hm)) ? 3761 : 3760); };
+const ageAt = (x, k) => { const by = hebYearNum(x.hy); if (!by || !x.hd || !k) return 0; const a = hebYearOf(k, x.hd.split(' ').slice(1).join(' ').replace(/ [אב]׳$/, '')) - by; return a > 0 ? a : 0; };
+const fmtSim = (x, k) => {
+  if (!x.hd) return fmtDate(k);
+  const g = new Date(k + 'T12:00:00');
+  return `${x.hd} (${['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][g.getDay()]}, ${g.getDate()} ב${GMONTHS[g.getMonth()]} ${g.getFullYear()})`;
+};
 
 function simchaRow(x) {
   const k = nextOcc(x), ic = kindOf(x.kind)[1];
   return `<div class="it" style="grid-template-columns:34px minmax(0,1fr) auto${canEdit(x) ? ';cursor:pointer' : ''}" ${canEdit(x) ? `data-simcha="${esc(x.id)}"` : ''}>
     <div style="font-size:24px;text-align:center">${ic}</div>
-    <div><div class="p">${esc(x.title)}</div><span class="tag" style="display:block">${k ? esc(fmtDate(k)) : 'עבר'}${x.yearly || x.hd ? ' · כל שנה' : ''}</span>${x.note ? `<span class="n" style="font-size:13px;color:var(--ink2)">${esc(x.note)}</span>` : ''}</div>
+    <div><div class="p">${esc(x.title)}</div><span class="tag" style="display:block">${k ? esc(fmtSim(x, k)) : 'עבר'}${ageAt(x, k) ? ' · ' + (x.kind === 'yahrzeit' ? 'שנה ' : 'גיל ') + ageAt(x, k) : (x.yearly || x.hd ? ' · כל שנה' : '')}</span>${x.note ? `<span class="n" style="font-size:13px;color:var(--ink2)">${esc(x.note)}</span>` : ''}</div>
     <div class="tag" style="color:var(--wine)">${k ? inDays(k) : ''}</div></div>`;
 }
 
@@ -538,20 +550,21 @@ function editKid(id, presetName, presetParent) {
 
 function editSimcha(id) {
   const x = id && EX().simchas.find((y) => y.id === id);
-  const isHe = x ? !!x.hd : true;
+  const isHe = x ? !!x.hd : true, hy0 = x && x.hy || '';
   const hd0 = x && x.hd ? x.hd.split(' ')[0] : '', hm0 = x && x.hd ? x.hd.split(' ').slice(1).join(' ') : '';
   const m = sheet(`<h3>${x ? 'עריכת שמחה' : 'שמחה חדשה'}</h3>
     <label class="lbl" for="stitle">מה השמחה</label><input id="stitle" value="${esc(x ? x.title : '')}" placeholder="למשל: יום הולדת לסבא, מסיבת חנוכה">
     <label class="lbl" for="skind">סוג</label><select id="skind">${KINDS.map(([k, ic, t]) => `<option value="${k}" ${x && x.kind === k ? 'selected' : ''}>${ic} ${t}</option>`).join('')}</select>
     <div class="vw" style="margin:0 0 10px"><button type="button" class="${isHe ? 'on' : ''}" data-st="he">תאריך עברי · כל שנה</button><button type="button" class="${isHe ? '' : 'on'}" data-st="g">תאריך לועזי</button></div>
-    <div id="she" style="display:${isHe ? 'flex' : 'none'};gap:8px"><select id="shd">${HDAYS.map((d) => `<option ${d === hd0 ? 'selected' : ''}>${d}</option>`).join('')}</select><select id="shm">${HMONTHS.map((mo) => `<option ${mo === hm0 ? 'selected' : ''}>${mo}</option>`).join('')}</select></div>
+    <div id="she" style="display:${isHe ? 'flex' : 'none'};gap:8px;flex-wrap:wrap"><select id="shd" style="flex:1">${HDAYS.map((d) => `<option ${d === hd0 ? 'selected' : ''}>${d}</option>`).join('')}</select><select id="shm" style="flex:1">${HMONTHS.map((mo) => `<option ${mo === hm0 ? 'selected' : ''}>${mo}</option>`).join('')}</select><input id="shy" style="flex:1 1 100%" value="${esc(hy0)}" placeholder="שנה עברית, לא חובה (למשל תשל״ו) — לחישוב הגיל"></div>
     <div id="sg" style="display:${isHe ? 'none' : 'block'}"><input id="sdate" type="date" value="${esc(x && x.date || '')}"><label class="lbl" style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px"><input id="syear" type="checkbox" style="width:auto;height:auto;margin:0" ${!x || x.yearly ? 'checked' : ''}> חוזר כל שנה</label></div>
     <label class="lbl" for="snote">הערה (לא חובה)</label><input id="snote" value="${esc(x && x.note || '')}" placeholder="שעה, מקום, מי מארח">
     ${x ? '<button class="me" style="color:var(--wine);margin:0 0 12px" data-sdel>מחיקה</button>' : ''}`, (mm) => {
     const title = mm.querySelector('#stitle').value.trim(), he = mm.querySelector('#she').style.display !== 'none';
     if (!title) { toast('כתבו מה השמחה'); return false; }
     const rec = { title, kind: mm.querySelector('#skind').value, note: mm.querySelector('#snote').value.trim(), _u: Date.now() };
-    if (he) Object.assign(rec, { hd: mm.querySelector('#shd').value + ' ' + mm.querySelector('#shm').value, date: '', yearly: true });
+    if (HEB_ONLY.includes(rec.kind) && !he) { toast('יום הולדת ואזכרה — לפי התאריך העברי'); return false; }
+    if (he) { const hy = mm.querySelector('#shy').value.trim(); if (hy && !hebYearNum(hy)) { toast('כתבו את השנה באותיות, למשל תשל״ו'); return false; } Object.assign(rec, { hd: mm.querySelector('#shd').value + ' ' + mm.querySelector('#shm').value, hy, date: '', yearly: true }); }
     else { const d = mm.querySelector('#sdate').value; if (!d) { toast('בחרו תאריך'); return false; } Object.assign(rec, { date: d, hd: '', yearly: mm.querySelector('#syear').checked }); }
     saveExtra((ex) => {
       const cur = x && ex.simchas.find((y) => y.id === x.id);
@@ -564,6 +577,12 @@ function editSimcha(id) {
     m.querySelector('#she').style.display = he ? 'flex' : 'none'; m.querySelector('#sg').style.display = he ? 'none' : 'block';
     m.querySelectorAll('[data-st]').forEach((y) => y.classList.toggle('on', y === b));
   }));
+  const heOnly = () => {
+    const lock = HEB_ONLY.includes(m.querySelector('#skind').value), g = m.querySelector('[data-st="g"]');
+    g.style.display = lock ? 'none' : '';
+    if (lock) m.querySelector('[data-st="he"]').click();
+  };
+  m.querySelector('#skind').addEventListener('change', heOnly); heOnly();
   const del = m.querySelector('[data-sdel]');
   if (del) del.addEventListener('click', (e) => { e.stopPropagation(); m.remove(); saveExtra((ex) => { ex.simchas = ex.simchas.filter((y) => y.id !== x.id); ex.deleted[x.id] = Date.now(); }, 'נמחק'); });
 }
