@@ -126,16 +126,16 @@ const DAYS = {"2026-11-01":{"hd":"כ״א חשון"},"2026-11-02":{"hd":"כ״ב �
 const ORGANIZERS = ['אלחנן וחיה'];
 
 // 29.11 אבי ניקה את הרשימה: לכל זוג אחים רשומה אחת בשם הזוג. key = השם ביומן; alias = שמות ישנים שעוד מופיעים בשיבוצים.
-const COUPLES = [
-  { name: 'אלחנן וחיה', key: 'אלחנן וחיה', alias: ['אלחנן וחיה', 'אלחנן', 'חיה'] },
-  { name: 'אבי ואלה', key: 'אבי ואלה', alias: ['אבי ואלה', 'אבי', 'אבי גרינברג', 'אלה', 'אלה גרינברג'] },
+const COUPLES = [   // מהגדול לקטן — אבי, 29.11
+  // 29.11 אבי: "שייקי ושירה הם אחד מהאחים מהדור הראשון"
+  { name: 'שייקי ושירה', key: 'שייקי ושירה', alias: ['שייקי ושירה', 'שייקי'] },
+  { name: 'יהודית וברוך', key: 'יהודית וברוך דיקמן', alias: ['יהודית וברוך דיקמן', 'יהודית וברוך', 'יהודית', 'ברוך'] },
   { name: 'בועז ואביגיל', key: 'בועז ואביגיל', alias: ['בועז ואביגיל', 'בועז', 'בועז גרינברג', 'אביגיל'] },
   { name: 'אלי ושרה', key: 'אלי ושרה', alias: ['אלי ושרה', 'אלי', 'שרה'] },
   { name: 'עמיחי וציפי', key: 'עמיחי וציפי', alias: ['עמיחי וציפי', 'עמיחי', 'ציפי'] },
-  { name: 'יהודית וברוך', key: 'יהודית וברוך דיקמן', alias: ['יהודית וברוך דיקמן', 'יהודית וברוך', 'יהודית', 'ברוך'] },
+  { name: 'אבי ואלה', key: 'אבי ואלה', alias: ['אבי ואלה', 'אבי', 'אבי גרינברג', 'אלה', 'אלה גרינברג'] },
+  { name: 'אלחנן וחיה', key: 'אלחנן וחיה', alias: ['אלחנן וחיה', 'אלחנן', 'חיה'] },
   { name: 'מאיר ואילת', key: 'מאיר ואילת', alias: ['מאיר ואילת', 'מאיר', 'מאיר גרינברג', 'אילת', 'איילת', 'מאיר ואיילת'] },
-  // 29.11 אבי: "שייקי ושירה הם אחד מהאחים מהדור הראשון"
-  { name: 'שייקי ושירה', key: 'שייקי ושירה', alias: ['שייקי ושירה', 'שייקי'] },
 ];
 // 29.11 אבי: "הדור הבא יהיה רשום תחת ההורים" — ביקור של הילדים נספר גם לטובת ההורים.
 // המקור: רשימת המשפחה (גשר המייל, "X (של A ו-B)") ומה שאבי אמר. זוג שלא מופיע כאן — "לא משויך" עד שיוגדר.
@@ -478,6 +478,9 @@ const nextOcc = (x) => occurrences(x, today(), addDays(today(), 400))[0] || '';
 const fmtDate = (k) => { const g = new Date(k + 'T12:00:00'); return `${['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][g.getDay()]}, ${g.getDate()} ב${GMONTHS[g.getMonth()]}${DAYS[k] ? ' · ' + DAYS[k].hd : ''}`; };
 const inDays = (k) => { const n = Math.round((new Date(k + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5); return n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים'; };
 const canEdit = (x) => isOrg() || (x.by && x.by === me());
+// 29.11 אבי: "גם לאלחנן וגם לי יהיה אפשרות לשנות" — רשימת הדור הבא וסדרה
+const KID_EDITORS = ['אבי ואלה'];
+const canKids = () => isOrg() || KID_EDITORS.includes(me());
 // 29.11 אבי: יום הולדת תמיד לפי התאריך העברי; הלועזי רק בסוגריים, לשנה הנוכחית
 const HEB_ONLY = ['birthday', 'yahrzeit'];
 const GEM = { 'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5, 'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10, 'כ': 20, 'ך': 20, 'ל': 30, 'מ': 40, 'ם': 40, 'נ': 50, 'ן': 50, 'ס': 60, 'ע': 70, 'פ': 80, 'ף': 80, 'צ': 90, 'ץ': 90, 'ק': 100, 'ר': 200, 'ש': 300, 'ת': 400 };
@@ -499,13 +502,25 @@ function simchaRow(x) {
     <div class="tag" style="color:var(--wine)">${k ? inDays(k) : ''}</div></div>`;
 }
 
+// 29.11 אבי: סדר כרונולוגי — מהגדול לקטן
+function kidsOf(parent) {
+  const all = kidsList();
+  return all.map((k, i) => [k, i]).filter(([k]) => k.parent === parent)
+    .sort((a, b) => ((a[0].o ?? 1e3 + a[1]) - (b[0].o ?? 1e3 + b[1]))).map(([k]) => k);
+}
+function moveKidUp(id) {
+  const k = kidsList().find((x) => x.id === id); if (!k) return;
+  const ks = kidsOf(k.parent), i = ks.findIndex((x) => x.id === id); if (i < 1) return;
+  [ks[i - 1], ks[i]] = [ks[i], ks[i - 1]];
+  saveExtra((x) => { ks.forEach((y, n) => { const cur = x.kids.find((z) => z.id === y.id); if (cur) { cur.o = n; cur._u = Date.now(); } }); }, 'הסדר עודכן');
+}
 function fam() {
   const sim = EX().simchas.map((x) => [nextOcc(x), x]).filter(([k]) => k).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, x]) => x);
-  const kids = kidsList(), org = isOrg();
+  const kids = kidsList(), org = canKids();
   const groups = COUPLES.map((c) => {
-    const ks = kids.filter((k) => k.parent === c.name).sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    const ks = kidsOf(c.name);
     return `<div class="it" style="grid-template-columns:minmax(0,1fr) auto;align-items:start">
-      <div><div class="p">${esc(c.name)}</div>${ks.length ? ks.map((k) => `<div class="n" style="padding:3px 0">${org ? `<button class="me" style="display:inline;margin:0;font-size:15px;color:var(--ink);text-decoration:none" data-kid="${esc(k.id)}">${esc(k.name)} ✎</button>` : esc(k.name)}</div>`).join('') : '<div class="n open">עוד אין זוגות</div>'}</div>
+      <div><div class="p">${esc(c.name)}</div>${ks.length ? ks.map((k, i) => `<div class="n" style="padding:3px 0">${org ? `<button class="me" style="display:inline;margin:0;font-size:15px;color:var(--ink);text-decoration:none" data-kid="${esc(k.id)}">${esc(k.name)} ✎</button>${i ? `<button class="me" style="display:inline;margin:0 6px;font-size:14px;text-decoration:none" title="להקדים" data-kup="${esc(k.id)}">▲</button>` : ''}` : esc(k.name)}</div>`).join('') : '<div class="n open">עוד אין זוגות</div>'}</div>
       ${org ? `<button class="btn small ghost" data-kidadd="${esc(c.name)}">+ זוג</button>` : ''}</div>`;
   }).join('');
   const loose = nextGen().filter((n) => !parentOf(n));
@@ -515,7 +530,7 @@ function fam() {
   <div class="sec"><h2>הדור הבא, לפי הורים</h2></div>
   <div class="list">${groups}</div>
   ${loose.length ? `<div class="sec"><h2>עוד לא משויכים להורים</h2></div><div class="list">${loose.map((n) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(n)}</span>${org ? `<button class="btn small ghost" data-kidname="${esc(n)}">שיוך</button>` : ''}</div>`).join('')}</div>` : ''}
-  <p class="note">${org ? 'לחיצה על שם פותחת עריכה: שינוי שם, העברה להורים אחרים או מחיקה.' : 'את רשימת הדור הבא מעדכן המארגן (אלחנן וחיה). שמחה — כל אחד יכול להוסיף, ולערוך את מה שהוסיף.'}</p>`;
+  <p class="note">${org ? 'לחיצה על שם פותחת עריכה: שינוי שם, העברה להורים אחרים או מחיקה. ▲ מקדים זוג ברשימה (מהגדול לקטן).' : 'את רשימת הדור הבא מעדכנים אלחנן וחיה ואבי ואלה. שמחה — כל אחד יכול להוסיף, ולערוך את מה שהוסיף.'}</p>`;
 }
 
 async function saveExtra(mut, ok) {
@@ -667,6 +682,7 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'n-fair') { TAB = 'fair'; render(); }
   else if (b.id === 'n-fam' || b.dataset.go === 'fam') { TAB = 'fam'; render(); }
   else if (b.dataset.act === 'simadd') editSimcha('');
+  else if (b.dataset.kup) moveKidUp(b.dataset.kup);
   else if (b.dataset.kid) editKid(b.dataset.kid);
   else if (b.dataset.kidadd) editKid('', '', b.dataset.kidadd);
   else if (b.dataset.kidname) editKid('', b.dataset.kidname, '');
