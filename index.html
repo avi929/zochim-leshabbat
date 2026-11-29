@@ -158,7 +158,13 @@ function info(s) {
 }
 const names = (s) => [...new Set((s.assignedNames || []).map(coupleOf))];
 const upcoming = () => (DOC.shabbatot || []).filter((s) => s.dateStr >= today()).sort((a, b) => (a.dateStr < b.dateStr ? -1 : 1));
-const joinNames = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' ו' + a[a.length - 1]);
+// 29.11 אבי: כמה זוגות באותה שבת (אחים, או זוג הורים וזוג ילדים, או שני זוגות נכדים) — "אבי ואלה עם יצחק וחני"
+const joinNames = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' עם ' + a[a.length - 1]);
+const MAX_COUPLES = 3;
+const isSiblingName = (n) => COUPLES.some((c) => c.alias.includes(String(n).trim()));
+// הדור הבא: כל משתתף ביומן שאינו אח/אחות או בן/בת זוג שלהם, ולא "אבא ואמא"
+const nextGen = () => [...new Set((DOC.participants || []).map((p) => String(p.name).trim()))]
+  .filter((n) => n && !isSiblingName(n) && !/^אבא ואמא/.test(n)).sort((a, b) => a.localeCompare(b, 'he'));
 
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
@@ -194,6 +200,7 @@ function claimBtn(s) {
   const mine = me() && names(s).includes(me());
   if (mine) return `<button class="btn small ghost" data-act="drop" data-id="${esc(s.id)}">ביטול</button>`;
   if (!names(s).length) return `<button class="btn small" data-act="claim" data-id="${esc(s.id)}">אנחנו באים</button>`;
+  if (names(s).length < MAX_COUPLES) return `<button class="btn small ghost" data-act="claim" data-id="${esc(s.id)}">גם אנחנו</button>`;
   return '';
 }
 
@@ -218,18 +225,20 @@ function cal() {
   <div class="tabs">${tab('all', 'כל השבתות')}${tab('open', 'מחכות לזוכים')}${tab('mine', 'השבתות שלנו')}</div>
   <div class="list">${list.map(row).join('') || '<p class="note">אין כאן שבתות.</p>'}</div>
   ${CAL === 'mine' && !me() ? '<button class="me" data-act="who">כדי לראות את השבתות שלכם — בחרו מי אתם</button>' : ''}
-  <p class="note">לחיצה על ״אנחנו באים״ רושמת אתכם מיד ביומן המשותף.</p>`;
+  <p class="note">לחיצה על ״אנחנו באים״ רושמת אתכם מיד ביומן המשותף. אפשר גם להצטרף לזוג שכבר רשום, ״גם אנחנו״, עד שלושה זוגות בשבת: אחים, הורים עם ילדים, או נכדים.</p>`;
 }
 
 function fair() {
   const cnt = {};
   for (const s of DOC.shabbatot || []) for (const n of names(s)) cnt[n] = (cnt[n] || 0) + 1;
-  const rows = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  const rows = Object.entries(cnt).filter(([n]) => isSiblingName(n) || COUPLES.some((c) => c.name === n)).sort((a, b) => b[1] - a[1]);
+  const kids = Object.entries(cnt).filter(([n]) => !(isSiblingName(n) || COUPLES.some((c) => c.name === n))).sort((a, b) => b[1] - a[1]);
   const tally = (n) => '|||| '.repeat(Math.floor(n / 5)) + '|'.repeat(n % 5);
+  const line = ([n, c]) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n" style="font-size:16px">${esc(n)}</span><span class="tally" title="${c}">${tally(c)}</span></div>`;
   return `<div style="padding:22px 0 0"><div class="serif" style="font-weight:900;font-size:30px">מי זכה השנה</div>
     <div class="david" style="font-size:15px;color:var(--ink2)">שבתות אצל אבא ואמא בלוח</div></div>
-  <div class="list" style="border-top:1px solid var(--ink);margin-top:14px">${rows.map(([n, c]) =>
-    `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n" style="font-size:16px">${esc(n)}</span><span class="tally" title="${c}">${tally(c)}</span></div>`).join('')}</div>
+  <div class="list" style="border-top:1px solid var(--ink);margin-top:14px">${rows.map(line).join('')}</div>
+  ${kids.length ? `<div class="serif" style="font-weight:500;font-size:18px;margin-top:18px">הדור הבא</div><div class="list" style="border-top:1px solid var(--ink);margin-top:6px">${kids.map(line).join('')}</div>` : ''}
   <p class="note">כמעט תיקו. אבא ואמא מרוצים.</p>
   <div class="orn" aria-hidden="true" style="margin-top:22px"><span style="width:90px"></span><span style="width:6px;height:6px;transform:rotate(45deg);background:var(--gold)"></span><span style="width:90px"></span></div>
   <div style="padding:18px 0 0"><div class="serif" style="font-weight:900;font-size:24px">שמחות במשפחה</div>
@@ -256,10 +265,21 @@ function sheet(html, onOk) {
 }
 
 function chooseMe(then) {
-  const opts = COUPLES.map((c) => `<option ${me() === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
-  sheet(`<h3>מי אנחנו?</h3><label class="lbl" for="mesel">נשמר רק בטלפון הזה</label><select id="mesel">${opts}</select>`, (m) => {
-    ls.set('rota_me', m.querySelector('#mesel').value); render(); if (then) setTimeout(then, 50);
+  const opt = (n) => `<option ${me() === n ? 'selected' : ''}>${esc(n)}</option>`;
+  const gen = nextGen();
+  const known = COUPLES.some((c) => c.name === me()) || gen.includes(me());
+  const opts = `<optgroup label="האחים">${COUPLES.map((c) => opt(c.name)).join('')}</optgroup>`
+    + `<optgroup label="הדור הבא">${gen.map(opt).join('')}</optgroup>`
+    + `<option value="__other" ${me() && !known ? 'selected' : ''}>זוג אחר…</option>`;
+  sheet(`<h3>מי אנחנו?</h3><label class="lbl" for="mesel">נשמר רק בטלפון הזה</label><select id="mesel">${opts}</select>
+    <input id="meother" placeholder="שם הזוג, למשל: אביטל ומוטי" value="${me() && !known ? esc(me()) : ''}" style="display:${me() && !known ? 'block' : 'none'}">`, (m) => {
+    const v = m.querySelector('#mesel').value;
+    const name = v === '__other' ? m.querySelector('#meother').value.trim() : v;
+    if (!name) { toast('כתבו את שם הזוג'); return false; }
+    ls.set('rota_me', name); render(); if (then) setTimeout(then, 50);
   });
+  const sel = document.getElementById('mesel'), other = document.getElementById('meother');
+  sel.addEventListener('change', () => { other.style.display = sel.value === '__other' ? 'block' : 'none'; if (sel.value === '__other') other.focus(); });
 }
 
 function unlocked() { const k = DOC.access && DOC.access.key; return !k || ls.get('shabbat_unlocked') === k; }
