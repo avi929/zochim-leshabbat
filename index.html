@@ -95,7 +95,23 @@ const COUPLES = [
   { name: 'עמיחי וציפי', key: 'עמיחי וציפי', alias: ['עמיחי וציפי', 'עמיחי', 'ציפי'] },
   { name: 'יהודית וברוך', key: 'יהודית וברוך דיקמן', alias: ['יהודית וברוך דיקמן', 'יהודית וברוך', 'יהודית', 'ברוך'] },
   { name: 'מאיר ואילת', key: 'מאיר ואילת', alias: ['מאיר ואילת', 'מאיר', 'מאיר גרינברג', 'אילת', 'איילת', 'מאיר ואיילת'] },
+  // 29.11 אבי: "שייקי ושירה הם אחד מהאחים מהדור הראשון"
+  { name: 'שייקי ושירה', key: 'שייקי ושירה', alias: ['שייקי ושירה', 'שייקי'] },
 ];
+// 29.11 אבי: "הדור הבא יהיה רשום תחת ההורים" — ביקור של הילדים נספר גם לטובת ההורים.
+// המקור: רשימת המשפחה (גשר המייל, "X (של A ו-B)") ומה שאבי אמר. זוג שלא מופיע כאן — "לא משויך" עד שיוגדר.
+const PARENTS = {   // אבי, 29.11 — סידר את כל הרשימה
+  'יצחק וחני': 'אבי ואלה', 'דן ויעל': 'אבי ואלה', 'אביטל ומוטי': 'אבי ואלה', 'ישראל יוסף ואביגיל': 'אבי ואלה',
+  'אבי ורחלי': 'אלי ושרה', 'אהרון ותמי': 'אלי ושרה', 'יעלי ומאיר': 'אלי ושרה', 'אפרת ואלעזר': 'אלי ושרה',
+  'אפרת וישראל': 'אלחנן וחיה',
+  'אהרן ואילה': 'בועז ואביגיל', 'אלישע ונעמה': 'בועז ואביגיל', 'יהודה ואלישבע שמרוט': 'בועז ואביגיל',
+  'שירה וישראל מאיר': 'בועז ואביגיל', 'גילה ורובי': 'בועז ואביגיל',
+  'בנימין ושושי': 'יהודית וברוך', 'רבקה ואליהו': 'יהודית וברוך', 'אברהם ורוחמה': 'יהודית וברוך',
+  'ישראל ורחלי': 'יהודית וברוך', 'דוד ויעל': 'יהודית וברוך',
+  'קובי וחני': 'עמיחי וציפי', 'צביקי ורותי': 'עמיחי וציפי', 'יחיאל ובת שבע רובין': 'עמיחי וציפי', 'חגית ושלמה': 'עמיחי וציפי',
+  "בנג'י וצערלא": 'שייקי ושירה', 'גילה ואהרן': 'שייקי ושירה', 'יוני וטלי': 'שייקי ושירה', 'יוסי ועדינה': 'שייקי ושירה',
+};
+const parentOf = (n) => PARENTS[String(n).trim()] || '';
 const coupleOf = (n) => { const t = String(n).trim(); const c = COUPLES.find((x) => x.alias.includes(t)); return c ? c.name : t; };
 
 const QUIPS = {
@@ -210,7 +226,7 @@ function row(s) {
   const isNow = s === upcoming()[0];
   const tag = isNow ? ' · השבת' : (i.parasha === 'וישב' && i.hd.includes('כסלו') && /כ״[ה-ט]/.test(i.day) ? ' · שבת חנוכה' : '');
   const who = s.isVacation ? '<span class="n" style="font-style:italic">אבא ואמא לא בבית</span>'
-    : n.length ? `<span class="n">${esc(joinNames(n))}</span>` : '<span class="n open">עוד מחכה לזוכים</span>';
+    : n.length ? `<span class="n">${esc(joinNames(n))}</span>${n.some(parentOf) ? `<span class="tag" style="display:block">${esc(n.filter(parentOf).map((k) => k + ' של ' + parentOf(k)).join(' · '))}</span>` : ''}` : '<span class="n open">עוד מחכה לזוכים</span>';
   return `<div class="it${isNow ? ' now' : ''}${s.isVacation ? ' vac' : ''}">
     <div class="date"><div class="d">${esc(i.day)}</div><div class="m">${esc(i.month)}</div></div>
     <div><div class="p">${esc(i.parasha)}<span class="tag">${tag}</span></div>${who}</div>
@@ -232,14 +248,27 @@ function cal() {
 function fair() {
   const cnt = {};
   for (const s of DOC.shabbatot || []) for (const n of names(s)) cnt[n] = (cnt[n] || 0) + 1;
-  const rows = Object.entries(cnt).filter(([n]) => isSiblingName(n) || COUPLES.some((c) => c.name === n)).sort((a, b) => b[1] - a[1]);
-  const kids = Object.entries(cnt).filter(([n]) => !(isSiblingName(n) || COUPLES.some((c) => c.name === n))).sort((a, b) => b[1] - a[1]);
+  // כל זוג אחים: שבתות שלו + שבתות של הילדים שלו (נספרות "לטובתו"). שבת שבה גם ההורים וגם הילדים — נספרת פעם אחת.
+  const fam = {}; for (const c of COUPLES) fam[c.name] = { total: 0, own: 0, kids: {} };
+  const loose = {};
+  for (const s of DOC.shabbatot || []) {
+    const credited = new Set();
+    for (const n of names(s)) {
+      if (fam[n]) { fam[n].own++; credited.add(n); continue; }
+      const p = parentOf(n);
+      if (p && fam[p]) { fam[p].kids[n] = (fam[p].kids[n] || 0) + 1; credited.add(p); } else loose[n] = (loose[n] || 0) + 1;
+    }
+    for (const p of credited) fam[p].total++;
+  }
+  const rows = Object.entries(fam).filter(([, v]) => v.total).sort((a, b) => b[1].total - a[1].total);
+  const kids = Object.entries(loose).sort((a, b) => b[1] - a[1]);
   const tally = (n) => '|||| '.repeat(Math.floor(n / 5)) + '|'.repeat(n % 5);
-  const line = ([n, c]) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n" style="font-size:16px">${esc(n)}</span><span class="tally" title="${c}">${tally(c)}</span></div>`;
+  const sub = (v) => { const k = Object.entries(v.kids); return k.length ? `<span class="tag" style="display:block">${esc(k.map(([n, c]) => n + (c > 1 ? ' ×' + c : '')).join(' · '))} — לטובתכם</span>` : ''; };
+  const line = ([n, c]) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><div><span class="n" style="font-size:16px">${esc(n)}</span>${typeof c === 'object' ? sub(c) : ''}</div><span class="tally" title="${typeof c === 'object' ? c.total : c}">${tally(typeof c === 'object' ? c.total : c)}</span></div>`;
   return `<div style="padding:22px 0 0"><div class="serif" style="font-weight:900;font-size:30px">מי זכה השנה</div>
-    <div class="david" style="font-size:15px;color:var(--ink2)">שבתות אצל אבא ואמא בלוח</div></div>
+    <div class="david" style="font-size:15px;color:var(--ink2)">שבתות אצל אבא ואמא בלוח. ביקור של הילדים נספר לטובת ההורים.</div></div>
   <div class="list" style="border-top:1px solid var(--ink);margin-top:14px">${rows.map(line).join('')}</div>
-  ${kids.length ? `<div class="serif" style="font-weight:500;font-size:18px;margin-top:18px">הדור הבא</div><div class="list" style="border-top:1px solid var(--ink);margin-top:6px">${kids.map(line).join('')}</div>` : ''}
+  ${kids.length ? `<div class="serif" style="font-weight:500;font-size:18px;margin-top:18px">הדור הבא — עוד לא משויכים להורים</div><div class="list" style="border-top:1px solid var(--ink);margin-top:6px">${kids.map(line).join('')}</div>` : ''}
   <p class="note">כמעט תיקו. אבא ואמא מרוצים.</p>
   <div class="orn" aria-hidden="true" style="margin-top:22px"><span style="width:90px"></span><span style="width:6px;height:6px;transform:rotate(45deg);background:var(--gold)"></span><span style="width:90px"></span></div>
   <div style="padding:18px 0 0"><div class="serif" style="font-weight:900;font-size:24px">שמחות במשפחה</div>
