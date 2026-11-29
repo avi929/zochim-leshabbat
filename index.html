@@ -54,7 +54,7 @@ body{min-height:100vh;padding-bottom:84px}
 .tabs button{height:40px;border:0;background:transparent;color:var(--ink2);font:15px Assistant,sans-serif;padding:0;cursor:pointer}
 .tabs button.on{border-bottom:2px solid var(--wine);color:var(--ink);font-weight:600}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--rule);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;max-width:173px;height:64px;border:0;background:transparent;font:15px Assistant,sans-serif;color:var(--ink2);cursor:pointer}
+nav button{flex:1;max-width:130px;height:64px;border:0;background:transparent;font:15px Assistant,sans-serif;color:var(--ink2);cursor:pointer}
 nav button.on{color:var(--wine);font-weight:600;box-shadow:inset 0 3px 0 var(--wine)}
 .tally{font-family:'David Libre',serif;font-size:18px;color:var(--wine);letter-spacing:.1em}
 .note{font-family:'David Libre',serif;font-size:15px;line-height:1.55;color:var(--ink2);margin:14px 0 0}
@@ -112,6 +112,7 @@ nav button.on{color:var(--wine);font-weight:600;box-shadow:inset 0 3px 0 var(--w
   <button id="n-home" class="on">בית</button>
   <button id="n-cal">לוח השבתות</button>
   <button id="n-fair">מי זכה השנה</button>
+  <button id="n-fam">המשפחה</button>
 </nav>
 <script>
 // "זוכים לשבת עם אבא ואמא" — אפליקציית תורנות השבת של משפחת גרינברג (27.11.2026).
@@ -149,7 +150,12 @@ const PARENTS = {   // אבי, 29.11 — סידר את כל הרשימה
   'קובי וחני': 'עמיחי וציפי', 'צביקי ורותי': 'עמיחי וציפי', 'יחיאל ובת שבע רובין': 'עמיחי וציפי', 'חגית ושלמה': 'עמיחי וציפי',
   "בנג'י וצערלא": 'שייקי ושירה', 'גילה ואהרן': 'שייקי ושירה', 'יוני וטלי': 'שייקי ושירה', 'יוסי ועדינה': 'שייקי ושירה',
 };
-const parentOf = (n) => PARENTS[String(n).trim()] || '';
+// 29.11 אלחנן: "לא רואה איפה רשימת השמות של הילדים ואיך ניתן לעדכן אותה" — הרשימה נשמרת עכשיו בשרת (extra.kids)
+// ונערכת במסך "המשפחה". PARENTS למעלה הוא רק נקודת ההתחלה, עד העריכה הראשונה.
+const EX = () => (DOC && DOC.extra) || { kids: [], simchas: [], deleted: {} };
+function kidId(n) { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) | 0; return 'k_' + (h >>> 0).toString(36); }
+const kidsList = () => (EX().kids.length ? EX().kids : Object.entries(PARENTS).map(([name, parent]) => ({ id: kidId(name), name, parent })));
+const parentOf = (n) => { const k = kidsList().find((x) => x.name === String(n).trim()); return k ? k.parent : ''; };
 const coupleOf = (n) => { const t = String(n).trim(); const c = COUPLES.find((x) => x.alias.includes(t)); return c ? c.name : t; };
 
 const QUIPS = {
@@ -184,9 +190,15 @@ const api = {
     if (LOCAL) return fetch('mock.json').then((r) => r.json()).then((j) => j.doc || j);
     return fetch(API + '?api=get').then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); return j.doc; });
   },
+  saveExtra(extra) {
+    if (inGas()) return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).apiSaveExtra(extra, code()));
+    if (LOCAL) { console.log('[mock] saveExtra', extra); return Promise.resolve(extra); }
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ extra, code: code() }) })
+      .then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); return j.extra; });
+  },
   save(doc) {
     if (inGas()) return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).apiSave(doc, code()));
-    if (LOCAL) { console.log('[mock] save', doc); return Promise.resolve(doc); }
+    if (LOCAL) { console.log('[mock] save', doc); return Promise.resolve(Object.assign({}, doc, { extra: DOC.extra })); }
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ doc, code: code() }) })
       .then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); return j.doc; });
   },
@@ -238,7 +250,7 @@ const joinNames = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ')
 const MAX_COUPLES = 3;
 const isSiblingName = (n) => COUPLES.some((c) => c.alias.includes(String(n).trim()));
 // הדור הבא: כל משתתף ביומן שאינו אח/אחות או בן/בת זוג שלהם, ולא "אבא ואמא"
-const nextGen = () => [...new Set((DOC.participants || []).map((p) => String(p.name).trim()))]
+const nextGen = () => [...new Set([...(DOC.participants || []).map((p) => String(p.name).trim()), ...kidsList().map((k) => k.name)])]
   .filter((n) => n && !isSiblingName(n) && !/^אבא ואמא/.test(n)).sort((a, b) => a.localeCompare(b, 'he'));
 
 function toast(msg) {
@@ -265,6 +277,7 @@ function home() {
       : `<div class="lbl">השבת</div><div class="who" style="color:var(--wine)">עוד מחכה לזוכים</div>${claimBtn(s)}`}
   </article>
   ${i.candle ? `<div class="times"><span>הדלקת נרות <b>${i.candle}</b><small class="chill">מה הלחץ? יש עוד פול זמן 😉</small></span><span>צאת השבת <b>${i.havdala || ''}</b></span></div><div class="tz">זמני ירושלים</div>` : ''}
+  ${(() => { const n = EX().simchas.map((x) => [nextOcc(x), x]).filter(([k]) => k && k <= addDays(today(), 30)).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, 3); return n.length ? `<div class="sec"><h2>שמחות בקרוב</h2><button class="me" style="margin:0" data-go="fam">לכל השמחות</button></div><div class="list">${n.map(([, x]) => simchaRow(x)).join('')}</div>` : ''; })()}
   <div class="sec"><h2>השבתות הבאות</h2><button class="me" style="margin:0" data-go="cal">ללוח המלא</button></div>
   <div class="list">${next}</div>
   <button class="me" data-act="who">${me() ? 'אנחנו: ' + esc(me()) + ' · שינוי' : 'מי אנחנו? לבחירה'}</button>`;
@@ -316,10 +329,11 @@ function month() {
   for (let d = 1; d <= dim; d++) {
     const k = `${MONTH}-${String(d).padStart(2, '0')}`, h = DAYS[k] || {}, [hday, ...hmon] = (h.hd || '').split(' ');
     const ev = (h.e || []).filter((x) => x[1] !== 'r' || /^א׳$|^ל׳$/.test(hday)).map((x) => `<div class="e${x[1] === 'f' ? ' f' : ''}">${esc(x[0].replace('ראש חודש', 'ר״ח'))}</div>`).join('');
+    const sm = EX().simchas.filter((x) => occurrences(x, k, k).length).map((x) => `<div class="e">${kindOf(x.kind)[1]} ${esc(x.title)}</div>`).join('');
     const s = byDate[k];
     let who = '';
     if (s) { const n = names(s); who = s.isVacation ? '<div class="who2 vac">לא בבית</div>' : n.length ? `<div class="who2">${esc(n.join(' · '))}</div>` : (k >= today() ? '<div class="who2 open">מחכה</div>' : ''); }
-    cells += `<div class="c${s ? ' sh' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ''}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${ev}${who}</div>`;
+    cells += `<div class="c${s ? ' sh' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ''}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${ev}${sm}${who}</div>`;
   }
   const list = (DOC.shabbatot || []).filter((s) => s.dateStr.startsWith(MONTH)).sort((a, b) => (a.dateStr < b.dateStr ? -1 : 1));
   return `<div class="mh"><button data-mon="1" ${MONTH >= hi ? 'disabled' : ''} aria-label="החודש הבא">›</button>
@@ -437,16 +451,128 @@ function fair() {
   <div class="list" style="border-top:1px solid var(--ink);margin-top:14px">${rows.map(line).join('')}</div>
   ${kids.length ? `<div class="serif" style="font-weight:500;font-size:18px;margin-top:18px">הדור הבא — עוד לא משויכים להורים</div><div class="list" style="border-top:1px solid var(--ink);margin-top:6px">${kids.map(line).join('')}</div>` : ''}
   <p class="note">כמעט תיקו. אבא ואמא מרוצים.</p>
-  <div class="orn" aria-hidden="true" style="margin-top:22px"><span style="width:90px"></span><span style="width:6px;height:6px;transform:rotate(45deg);background:var(--gold)"></span><span style="width:90px"></span></div>
-  <div style="padding:18px 0 0"><div class="serif" style="font-weight:900;font-size:24px">שמחות במשפחה</div>
-  <p class="note">ימי הולדת, מסיבת חנוכה ושמחות — בקרוב כאן, עם תזכורת לקבוצה הראשית.</p></div>`;
+  <button class="me" data-go="fam">רשימת הדור הבא ועריכה — במסך ״המשפחה״</button>`;
+}
+
+// ── המשפחה (29.11, אלחנן): שמחות במשפחה, ורשימת הדור הבא לפי הורים ──
+const HDAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ז׳', 'ח׳', 'ט׳', 'י׳', 'י״א', 'י״ב', 'י״ג', 'י״ד', 'ט״ו', 'ט״ז', 'י״ז', 'י״ח', 'י״ט', 'כ׳', 'כ״א', 'כ״ב', 'כ״ג', 'כ״ד', 'כ״ה', 'כ״ו', 'כ״ז', 'כ״ח', 'כ״ט', 'ל׳'];
+const HMONTHS = ['תשרי', 'חשון', 'כסלו', 'טבת', 'שבט', 'אדר', 'אדר א׳', 'אדר ב׳', 'ניסן', 'אייר', 'סיון', 'תמוז', 'אב', 'אלול'];
+const KINDS = [['birthday', '🎂', 'יום הולדת'], ['anniv', '💍', 'יום נישואין'], ['simcha', '🎉', 'שמחה'], ['event', '🏠', 'אירוע משפחתי'], ['yahrzeit', '🕯️', 'אזכרה'], ['other', '📌', 'אחר']];
+const kindOf = (k) => KINDS.find((x) => x[0] === k) || KINDS[5];
+const DAYKEYS = Object.keys(DAYS).sort();
+// מופעים של שמחה בטווח תאריכים [from, to] (מחרוזות YYYY-MM-DD)
+function occurrences(x, from, to) {
+  const out = [];
+  if (x.hd) {
+    const d = x.hd.split(' ')[0], m = x.hd.split(' ').slice(1).join(' ');
+    const want = [x.hd]; if (m === 'אדר') want.push(d + ' אדר ב׳'); if (m === 'אדר א׳' || m === 'אדר ב׳') want.push(d + ' אדר');
+    for (const k of DAYKEYS) if (k >= from && k <= to && want.includes(DAYS[k].hd)) out.push(k);
+    if (!out.length && d === 'ל׳') return occurrences(Object.assign({}, x, { hd: 'כ״ט ' + m }), from, to);
+  } else if (x.date) {
+    if (!x.yearly) { if (x.date >= from && x.date <= to) out.push(x.date); }
+    else for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) { const k = y + x.date.slice(4); if (k >= from && k <= to) out.push(k); }
+  }
+  return out;
+}
+const nextOcc = (x) => occurrences(x, today(), addDays(today(), 400))[0] || '';
+const fmtDate = (k) => { const g = new Date(k + 'T12:00:00'); return `${['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][g.getDay()]}, ${g.getDate()} ב${GMONTHS[g.getMonth()]}${DAYS[k] ? ' · ' + DAYS[k].hd : ''}`; };
+const inDays = (k) => { const n = Math.round((new Date(k + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5); return n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים'; };
+const canEdit = (x) => isOrg() || (x.by && x.by === me());
+
+function simchaRow(x) {
+  const k = nextOcc(x), ic = kindOf(x.kind)[1];
+  return `<div class="it" style="grid-template-columns:34px minmax(0,1fr) auto${canEdit(x) ? ';cursor:pointer' : ''}" ${canEdit(x) ? `data-simcha="${esc(x.id)}"` : ''}>
+    <div style="font-size:24px;text-align:center">${ic}</div>
+    <div><div class="p">${esc(x.title)}</div><span class="tag" style="display:block">${k ? esc(fmtDate(k)) : 'עבר'}${x.yearly || x.hd ? ' · כל שנה' : ''}</span>${x.note ? `<span class="n" style="font-size:13px;color:var(--ink2)">${esc(x.note)}</span>` : ''}</div>
+    <div class="tag" style="color:var(--wine)">${k ? inDays(k) : ''}</div></div>`;
+}
+
+function fam() {
+  const sim = EX().simchas.map((x) => [nextOcc(x), x]).filter(([k]) => k).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, x]) => x);
+  const kids = kidsList(), org = isOrg();
+  const groups = COUPLES.map((c) => {
+    const ks = kids.filter((k) => k.parent === c.name).sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    return `<div class="it" style="grid-template-columns:minmax(0,1fr) auto;align-items:start">
+      <div><div class="p">${esc(c.name)}</div>${ks.length ? ks.map((k) => `<div class="n" style="padding:3px 0">${org ? `<button class="me" style="display:inline;margin:0;font-size:15px;color:var(--ink);text-decoration:none" data-kid="${esc(k.id)}">${esc(k.name)} ✎</button>` : esc(k.name)}</div>`).join('') : '<div class="n open">עוד אין זוגות</div>'}</div>
+      ${org ? `<button class="btn small ghost" data-kidadd="${esc(c.name)}">+ זוג</button>` : ''}</div>`;
+  }).join('');
+  const loose = nextGen().filter((n) => !parentOf(n));
+  return `<div style="padding:22px 0 0"><div class="serif" style="font-weight:900;font-size:30px">המשפחה</div></div>
+  <div class="sec"><h2>שמחות במשפחה</h2><button class="btn small" style="height:34px" data-act="simadd">+ הוספה</button></div>
+  <div class="list">${sim.map(simchaRow).join('') || '<p class="note">עוד אין שמחות ברשימה. ימי הולדת, ימי נישואין, מסיבת חנוכה — הוסיפו כאן.</p>'}</div>
+  <div class="sec"><h2>הדור הבא, לפי הורים</h2></div>
+  <div class="list">${groups}</div>
+  ${loose.length ? `<div class="sec"><h2>עוד לא משויכים להורים</h2></div><div class="list">${loose.map((n) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(n)}</span>${org ? `<button class="btn small ghost" data-kidname="${esc(n)}">שיוך</button>` : ''}</div>`).join('')}</div>` : ''}
+  <p class="note">${org ? 'לחיצה על שם פותחת עריכה: שינוי שם, העברה להורים אחרים או מחיקה.' : 'את רשימת הדור הבא מעדכן המארגן (אלחנן וחיה). שמחה — כל אחד יכול להוסיף, ולערוך את מה שהוסיף.'}</p>`;
+}
+
+async function saveExtra(mut, ok) {
+  if (!me()) return chooseMe(() => saveExtra(mut, ok));
+  if (!unlocked()) return unlock(() => saveExtra(mut, ok));
+  const x = JSON.parse(JSON.stringify(EX()));
+  if (!x.kids.length) x.kids = kidsList().map((k) => Object.assign({}, k, { _u: Date.now() }));   // עריכה ראשונה — מעתיקים את הרשימה ההתחלתית
+  mut(x);
+  DOC.extra = x; render.keep = true; render();
+  try { const m = await api.saveExtra(x); if (m && m.kids) DOC.extra = m; render.keep = true; render(); toast(ok); }
+  catch (e) { toast('השמירה נכשלה — נסו שוב'); }
+}
+
+function editKid(id, presetName, presetParent) {
+  const k = id && kidsList().find((x) => x.id === id);
+  const parentOpts = COUPLES.map((c) => `<option ${(k ? k.parent : presetParent) === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const m = sheet(`<h3>${k ? 'עריכת זוג' : 'הוספת זוג לדור הבא'}</h3>
+    <label class="lbl" for="kname">שם הזוג</label><input id="kname" value="${esc(k ? k.name : presetName || '')}" placeholder="למשל: יצחק וחני">
+    <label class="lbl" for="kpar">הילדים של</label><select id="kpar">${parentOpts}</select>
+    ${k ? '<button class="me" style="color:var(--wine);margin:0 0 12px" data-kdel>מחיקה מהרשימה</button>' : ''}`, (mm) => {
+    const name = mm.querySelector('#kname').value.trim(), parent = mm.querySelector('#kpar').value;
+    if (!name) { toast('כתבו את שם הזוג'); return false; }
+    saveExtra((x) => {
+      const cur = k && x.kids.find((y) => y.id === k.id);
+      if (cur) Object.assign(cur, { name, parent, _u: Date.now() });
+      else x.kids.push({ id: 'k_' + Date.now(), name, parent, _u: Date.now() });
+    }, 'נשמר');
+  });
+  const del = m.querySelector('[data-kdel]');
+  if (del) del.addEventListener('click', (e) => { e.stopPropagation(); m.remove(); saveExtra((x) => { x.kids = x.kids.filter((y) => y.id !== k.id); x.deleted[k.id] = Date.now(); }, 'נמחק'); });
+}
+
+function editSimcha(id) {
+  const x = id && EX().simchas.find((y) => y.id === id);
+  const isHe = x ? !!x.hd : true;
+  const hd0 = x && x.hd ? x.hd.split(' ')[0] : '', hm0 = x && x.hd ? x.hd.split(' ').slice(1).join(' ') : '';
+  const m = sheet(`<h3>${x ? 'עריכת שמחה' : 'שמחה חדשה'}</h3>
+    <label class="lbl" for="stitle">מה השמחה</label><input id="stitle" value="${esc(x ? x.title : '')}" placeholder="למשל: יום הולדת לסבא, מסיבת חנוכה">
+    <label class="lbl" for="skind">סוג</label><select id="skind">${KINDS.map(([k, ic, t]) => `<option value="${k}" ${x && x.kind === k ? 'selected' : ''}>${ic} ${t}</option>`).join('')}</select>
+    <div class="vw" style="margin:0 0 10px"><button type="button" class="${isHe ? 'on' : ''}" data-st="he">תאריך עברי · כל שנה</button><button type="button" class="${isHe ? '' : 'on'}" data-st="g">תאריך לועזי</button></div>
+    <div id="she" style="display:${isHe ? 'flex' : 'none'};gap:8px"><select id="shd">${HDAYS.map((d) => `<option ${d === hd0 ? 'selected' : ''}>${d}</option>`).join('')}</select><select id="shm">${HMONTHS.map((mo) => `<option ${mo === hm0 ? 'selected' : ''}>${mo}</option>`).join('')}</select></div>
+    <div id="sg" style="display:${isHe ? 'none' : 'block'}"><input id="sdate" type="date" value="${esc(x && x.date || '')}"><label class="lbl" style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px"><input id="syear" type="checkbox" style="width:auto;height:auto;margin:0" ${!x || x.yearly ? 'checked' : ''}> חוזר כל שנה</label></div>
+    <label class="lbl" for="snote">הערה (לא חובה)</label><input id="snote" value="${esc(x && x.note || '')}" placeholder="שעה, מקום, מי מארח">
+    ${x ? '<button class="me" style="color:var(--wine);margin:0 0 12px" data-sdel>מחיקה</button>' : ''}`, (mm) => {
+    const title = mm.querySelector('#stitle').value.trim(), he = mm.querySelector('#she').style.display !== 'none';
+    if (!title) { toast('כתבו מה השמחה'); return false; }
+    const rec = { title, kind: mm.querySelector('#skind').value, note: mm.querySelector('#snote').value.trim(), _u: Date.now() };
+    if (he) Object.assign(rec, { hd: mm.querySelector('#shd').value + ' ' + mm.querySelector('#shm').value, date: '', yearly: true });
+    else { const d = mm.querySelector('#sdate').value; if (!d) { toast('בחרו תאריך'); return false; } Object.assign(rec, { date: d, hd: '', yearly: mm.querySelector('#syear').checked }); }
+    saveExtra((ex) => {
+      const cur = x && ex.simchas.find((y) => y.id === x.id);
+      if (cur) Object.assign(cur, rec); else ex.simchas.push(Object.assign({ id: 'm_' + Date.now(), by: me() }, rec));
+    }, 'נשמר. מזל טוב!');
+  });
+  m.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const he = b.dataset.st === 'he';
+    m.querySelector('#she').style.display = he ? 'flex' : 'none'; m.querySelector('#sg').style.display = he ? 'none' : 'block';
+    m.querySelectorAll('[data-st]').forEach((y) => y.classList.toggle('on', y === b));
+  }));
+  const del = m.querySelector('[data-sdel]');
+  if (del) del.addEventListener('click', (e) => { e.stopPropagation(); m.remove(); saveExtra((ex) => { ex.simchas = ex.simchas.filter((y) => y.id !== x.id); ex.deleted[x.id] = Date.now(); }, 'נמחק'); });
 }
 
 function render() {
   const v = document.getElementById('view');
-  v.innerHTML = (TAB === 'home' ? home() : TAB === 'cal' ? cal() : fair())
+  v.innerHTML = (TAB === 'home' ? home() : TAB === 'cal' ? cal() : TAB === 'fam' ? fam() : fair())
     + '<div class="foot">יומן התורנות של משפחת גרינברג · נבנה על ידי <b>אלחנן</b></div>';
-  for (const [id, t] of [['n-home', 'home'], ['n-cal', 'cal'], ['n-fair', 'fair']]) document.getElementById(id).classList.toggle('on', TAB === t);
+  for (const [id, t] of [['n-home', 'home'], ['n-cal', 'cal'], ['n-fair', 'fair'], ['n-fam', 'fam']]) document.getElementById(id).classList.toggle('on', TAB === t);
   if (!render.keep) window.scrollTo(0, 0); render.keep = false;
 }
 
@@ -459,6 +585,7 @@ function sheet(html, onOk) {
     if (e.target.hasAttribute('data-ok')) { if (onOk(m) !== false) m.remove(); }
   });
   const f = m.querySelector('select,input'); if (f) f.focus();
+  return m;
 }
 
 function chooseMe(then) {
@@ -512,10 +639,18 @@ async function change(id, add) {
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b) { const o = e.target.closest('[data-open]'); if (o && !e.target.closest('a')) openShabbat(o.dataset.open); return; }
+  if (!b) {
+    const sm = e.target.closest('[data-simcha]'); if (sm && !e.target.closest('.modal')) return editSimcha(sm.dataset.simcha);
+    const o = e.target.closest('[data-open]'); if (o && !e.target.closest('a')) openShabbat(o.dataset.open); return;
+  }
   if (b.id === 'n-home') { TAB = 'home'; render(); }
   else if (b.id === 'n-cal') { TAB = 'cal'; render(); }
   else if (b.id === 'n-fair') { TAB = 'fair'; render(); }
+  else if (b.id === 'n-fam' || b.dataset.go === 'fam') { TAB = 'fam'; render(); }
+  else if (b.dataset.act === 'simadd') editSimcha('');
+  else if (b.dataset.kid) editKid(b.dataset.kid);
+  else if (b.dataset.kidadd) editKid('', '', b.dataset.kidadd);
+  else if (b.dataset.kidname) editKid('', b.dataset.kidname, '');
   else if (b.dataset.go === 'cal') { TAB = 'cal'; render(); }
   else if (b.dataset.cal) { CAL = b.dataset.cal; render(); }
   else if (b.dataset.act === 'who') chooseMe();
