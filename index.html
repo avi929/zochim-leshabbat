@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>זוכים לשבת עם אבא ואמא</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&family=Frank+Ruhl+Libre:wght@300;500;900&family=Assistant:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&family=Frank+Ruhl+Libre:wght@300;500;900&family=Assistant:wght@400;600&family=Heebo:wght@400;500;700;800;900&family=Secular+One&display=swap">
 <style>
 :root{--paper:#F3EADB;--card:#FFFDF8;--ink:#2B2118;--ink2:#5C4A3A;--muted:#8A7660;--wine:#7A1F2B;--wine2:#5A1520;--rule:#DCCDB4;--gold:#B08A4A}
 *{box-sizing:border-box}
@@ -104,6 +104,93 @@ nav button.on{color:var(--wine);font-weight:600;box-shadow:inset 0 3px 0 var(--w
 .det .stack{display:flex;flex-direction:column;gap:10px;margin:16px 0 0}
 .det .stack .btn{width:100%}
 .det .org{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule)}
+/* ── 30.11 עיצוב חדש (אלחנן בחר: "מכתב הביתה" + הבולטות של "שילוט") ──
+   נייר קרפט, בולים מחוררים, חותמת "זכו!", כחול כהה וחרדל; אותיות Heebo עבות וגדולות, תגיות צבע מלאות */
+:root{--paper:#E8DAC0;--card:#FFFDF7;--ink:#1F3A5F;--ink2:#3D5473;--muted:#6B7A8C;--wine:#B5462F;--wine2:#8E3423;--rule:#D3C09C;--gold:#E0A91A;--navy:#1F3A5F;--mustard:#E0A91A}
+html,body{background:#E8DAC0 repeating-linear-gradient(90deg,rgba(0,0,0,.018) 0 2px,transparent 2px 5px);font-family:Heebo,Assistant,sans-serif;color:var(--navy)}
+.band{height:10px;background:var(--navy);opacity:1}.band2{height:4px;margin-top:0;background:var(--mustard);opacity:1}
+.serif,.david{font-family:Heebo,sans-serif}
+.hero{padding:20px 0 0}
+.hero .fam{font:800 14px Heebo;letter-spacing:.12em;color:var(--wine)}
+.hero h1{font:900 38px/1.05 Heebo;color:var(--navy)}
+.hero .sub{display:inline-block;margin-top:6px;font:800 15px Heebo;background:var(--navy);color:var(--paper);padding:3px 12px;border-radius:6px}
+.orn{color:var(--navy)}.orn span{background:var(--navy);height:2px}
+.credit{border:2px solid var(--navy);border-radius:6px;font:500 15px Heebo;color:var(--ink2);background:var(--card)}
+.credit b{color:var(--navy);font-weight:900}
+.card{position:relative;margin:18px 4px 0;padding:24px 22px 22px;background:var(--card);border:0;outline:9px dotted var(--paper);outline-offset:-5px;box-shadow:0 4px 0 rgba(31,58,95,.3);text-align:center}
+.card:before{content:"";position:absolute;inset:13px;border:3px solid var(--navy);pointer-events:none}
+.card .row{justify-content:center;flex-direction:column;align-items:center;gap:2px}
+.lbl{font:800 15px Heebo;color:var(--wine)}
+.par{font:900 54px/1.02 Heebo;color:var(--navy);margin:6px 0 4px}
+.card .david{font:800 20px Heebo!important;color:var(--navy)!important}
+.hol{display:inline-block;font:900 14px Heebo;background:var(--mustard);color:var(--navy);padding:1px 10px;border-radius:6px;margin:2px 2px 0}
+.hol.f{background:var(--navy);color:var(--card)}
+.dash{height:0;background:none;margin:12px 0}
+.who{font:900 28px/1.2 Heebo;color:var(--navy)}
+.card .who{position:relative;background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;margin-top:6px}
+.card.won:after{content:"זכו!";position:absolute;left:4px;top:-14px;width:66px;height:66px;border-radius:50%;border:3px solid var(--wine);background:rgba(255,253,247,.88);color:var(--wine);font:22px/60px 'Secular One';text-align:center;transform:rotate(-16deg);z-index:2}
+.quip{font:500 16px/1.55 Heebo;color:var(--ink2)}
+.times{font:500 15px Heebo;color:var(--ink2)}.times b{color:var(--navy);font-weight:900}
+.tz{font:500 12px Heebo}
+.btn{height:54px;border:0;border-radius:12px;background:var(--mustard);color:var(--navy);font:900 18px Heebo;box-shadow:0 4px 0 var(--navy)}
+.btn.ghost{background:var(--card);color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.btn.small{height:42px;font-size:16px;border-radius:10px;box-shadow:0 3px 0 var(--navy)}
+.btn.small.ghost{box-shadow:inset 0 0 0 2px var(--navy)}
+.card .btn{width:100%;height:64px;font-size:26px;margin-top:16px;position:relative;z-index:1}
+.card .btn:not(.ghost):after{content:"  ←"}
+.sec{border-bottom:3px solid var(--navy);margin:26px 0 8px}
+.sec h2{font:900 20px Heebo;color:var(--navy)}
+.list .it{background:var(--card);border:0;outline:6px dotted var(--paper);outline-offset:-3px;border-right:9px solid var(--navy);padding:10px 12px;margin-bottom:8px;grid-template-columns:50px minmax(0,1fr) auto}
+.list .it.free{border-right-color:var(--mustard)}
+.list .it.vac{opacity:.7;border-right-color:var(--muted)}
+.list .it.now{box-shadow:0 0 0 3px var(--wine)}
+.date{font-family:Heebo;color:var(--ink2)}.date .d{font-weight:900;font-size:22px;color:var(--navy)}.date .m{font-weight:600}
+.it.now .date,.it.now .date .d{color:var(--wine)}
+.it .p{font:900 21px Heebo;color:var(--navy)}
+.it .tag{font:700 12px Heebo;color:var(--muted)}.it.now .tag{color:var(--wine)}
+.it .n{font:800 16px Heebo;color:var(--navy)}
+.it .open{display:inline-block;white-space:nowrap;margin-top:3px;background:var(--mustard);color:var(--navy);padding:0 8px;border-radius:6px;font-weight:900}
+.tabs{border-bottom:2px solid var(--rule)}
+.tabs button{font:700 15px Heebo;color:var(--ink2)}.tabs button.on{border-bottom:4px solid var(--mustard);color:var(--navy);font-weight:900}
+nav{background:var(--navy);border-top:0}
+nav button{font:700 15px Heebo;color:#C9BFA8}nav button.on{color:var(--mustard);font-weight:900;box-shadow:inset 0 4px 0 var(--mustard)}
+.tally{font-family:Heebo;font-weight:900;color:var(--wine)}
+.note{font:500 15px/1.55 Heebo;color:var(--ink2)}
+.toast{background:var(--navy);color:var(--card);font-family:Heebo;border-radius:8px}
+.modal{background:rgba(31,58,95,.5)}
+.sheet{background:var(--paper);border-radius:16px 16px 0 0}
+.sheet h3{font:900 22px Heebo;color:var(--navy)}
+.sheet select,.sheet input{border:2px solid var(--navy);border-radius:8px;font-family:Heebo;color:var(--navy)}
+.loading{font-family:Heebo;color:var(--ink2)}
+.foot{font:500 14px Heebo}.foot b{color:var(--navy)}
+.me{font:600 14px Heebo;color:var(--ink2)}
+.vw{border:0;background:var(--navy);border-radius:10px;padding:3px}
+.vw button{font:800 15px Heebo;color:#C9BFA8;border-radius:8px}.vw button.on{background:var(--mustard);color:var(--navy);font-weight:900}
+.mh .t b{font:900 22px Heebo;color:var(--navy)}.mh .t span{font:700 14px Heebo;color:var(--wine)}
+.mh button{border:2px solid var(--navy);border-radius:10px;color:var(--navy);font-weight:900}
+.grid{border:3px solid var(--navy);background:var(--card);gap:3px;padding:4px}
+.grid .wd{font:900 13px Heebo;color:var(--wine);border:0}
+.grid .c{border:0;border-radius:8px;background:#F4ECDC;min-height:66px;text-align:center}
+.grid .c.x{background:transparent}
+.grid .c .g{font:800 15px Heebo;color:var(--navy)}
+.grid .c .h{font:600 11px Heebo;color:var(--muted)}
+.grid .c .e{font:900 10px/1.2 Heebo;color:var(--wine)}
+.grid .c.hl{box-shadow:inset 0 -4px 0 var(--mustard)}
+.grid .c.sh{background:var(--navy)}
+.grid .c.sh .g{color:#fff}.grid .c.sh .h{color:#C9D3E0}.grid .c.sh .e{color:var(--mustard)}
+.grid .c.sh .who2{font:700 10.5px/1.25 Heebo;color:#fff}
+.grid .c.sh.free{background:var(--mustard)}
+.grid .c.sh.free .g,.grid .c.sh.free .h,.grid .c.sh.free .e,.grid .c.sh.free .who2{color:var(--navy)}
+.grid .c.sh .who2.open{color:var(--navy);font-weight:900}
+.grid .c.sh .who2.vac{color:#C9D3E0}
+.grid .c.today{box-shadow:inset 0 0 0 3px var(--wine)}
+.det .par{font-size:40px}
+.det .meta{font:500 15px/1.6 Heebo;color:var(--ink2)}.det .meta b{color:var(--navy);font-weight:900}
+.det .org{border-top:2px dashed var(--navy)}
+.card .who[style*="--wine"]{color:var(--mustard)!important}
+.grid .c .pa{font:900 13px/1.15 Heebo;color:var(--mustard);margin-top:1px}
+.grid .c.sh.free .pa{color:var(--navy)}
+.it .hol{font-size:12px;padding:0 8px;margin:2px 0 2px 4px}
 </style>
 </head>
 <body>
@@ -269,7 +356,7 @@ function home() {
   <section class="hero"><div class="fam">משפחת גרינברג</div><h1>זוכים לשבת<br>עם אבא ואמא</h1><div class="sub">זכות, לא תורנות</div>
     <div class="credit">היומן נבנה באהבה על ידי <b>אלחנן</b></div></section>
   <div class="orn" aria-hidden="true"><span></span><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 17c0-3 2-5 2-7 1 2 2 3 2 5a2 2 0 0 1-4 2Z"/><path d="M28 17c0-3 2-5 2-7 1 2 2 3 2 5a2 2 0 0 1-4 2Z"/><path d="M20 21v18M30 21v18"/><path d="M14 40h20"/></svg><span></span></div>
-  <article class="card">
+  <article class="card${!s.isVacation && n.length ? ' won' : ''}">
     <div class="row"><span class="lbl">השבת הקרובה</span><span class="david" style="font-size:15px;color:var(--ink2)">${esc(i.hd)}</span></div>
     <div class="par">${esc(i.parasha)}</div>${holHtml(s.dateStr)}
     <div class="dash"></div>
@@ -300,7 +387,7 @@ function row(s) {
   const who = s.isVacation ? '<span class="n" style="font-style:italic">אבא ואמא לא בבית</span>'
     : n.length ? `<span class="n">${esc(joinNames(n))}</span>${n.some(parentOf) ? `<span class="tag" style="display:block">${esc(n.filter(parentOf).map((k) => k + ' של ' + parentOf(k)).join(' · '))}</span>` : ''}` : '<span class="n open">עוד מחכה לזוכים</span>';
   const g = new Date(s.dateStr + 'T12:00:00');
-  return `<div class="it${isNow ? ' now' : ''}${s.isVacation ? ' vac' : ''}" data-open="${esc(s.id)}">
+  return `<div class="it${isNow ? ' now' : ''}${s.isVacation ? ' vac' : ''}${!s.isVacation && !n.length ? ' free' : ''}" data-open="${esc(s.id)}">
     <div class="date"><div class="d">${esc(i.day)}</div><div class="m">${esc(i.month)}</div><div class="m">${g.getDate()}.${g.getMonth() + 1}</div></div>
     <div><div class="p">${esc(i.parasha)}<span class="tag">${tag}</span></div>${holHtml(s.dateStr)}${who}</div>
     <div>${claimBtn(s)}</div></div>`;
@@ -334,7 +421,7 @@ function month() {
     const s = byDate[k];
     let who = '';
     if (s) { const n = names(s); who = s.isVacation ? '<div class="who2 vac">לא בבית</div>' : n.length ? `<div class="who2">${esc(n.join(' · '))}</div>` : (k >= today() ? '<div class="who2 open">מחכה</div>' : ''); }
-    cells += `<div class="c${s ? ' sh' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ` data-day="${k}"`}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${ev}${sm}${who}</div>`;
+    cells += `<div class="c${s ? ' sh' : ''}${s && !s.isVacation && !names(s).length && k >= today() ? ' free' : ''}${ev ? ' hl' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ` data-day="${k}"`}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${s ? `<div class="pa">${esc(info(s).parasha)}</div>` : ""}${ev}${sm}${who}</div>`;
   }
   const list = (DOC.shabbatot || []).filter((s) => s.dateStr.startsWith(MONTH)).sort((a, b) => (a.dateStr < b.dateStr ? -1 : 1));
   return `<div class="mh"><button data-mon="1" ${MONTH >= hi ? 'disabled' : ''} aria-label="החודש הבא">›</button>
