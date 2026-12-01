@@ -191,6 +191,14 @@ nav button{font:700 15px Heebo;color:#C9BFA8}nav button.on{color:var(--mustard);
 .grid .c .pa{font:900 13px/1.15 Heebo;color:var(--mustard);margin-top:1px}
 .grid .c.sh.free .pa{color:var(--navy)}
 .it .hol{font-size:12px;padding:0 8px;margin:2px 0 2px 4px}
+/* יום עם שמחה או אירוע (אלחנן 1.12): צבע משלו — ורוד-אדמה, לא כחול (תפוסה) ולא חרדל (פנויה). בשבת: מסגרת, כדי שצבע השבת יישאר */
+.grid .c.ev:not(.sh){background:#F2C9BC}
+.grid .c.ev:not(.sh) .e{color:#8E3423}
+.grid .c.sh.ev{box-shadow:inset 0 0 0 4px #E58D74}
+.grid .c.sh.ev .e{color:#F7B9A6}
+.grid .c.sh.free.ev .e{color:#8E3423}
+.grid .c.ev.today{box-shadow:inset 0 0 0 3px var(--wine)}
+.grid .c.sh.ev.today{box-shadow:inset 0 0 0 3px var(--wine),inset 0 0 0 7px #E58D74}
 </style>
 </head>
 <body>
@@ -436,7 +444,7 @@ function month() {
     const s = byDate[k];
     let who = '';
     if (s) { const n = names(s); who = s.isVacation ? '<div class="who2 vac">לא בבית</div>' : n.length ? `<div class="who2">${esc(n.join(' · '))}</div>` : (k >= today() ? '<div class="who2 open">מחכה</div>' : ''); }
-    cells += `<div class="c${s ? ' sh' : ''}${s && !s.isVacation && !names(s).length ? ' free' : ''}${ev ? ' hl' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ` data-day="${k}"`}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${s ? `<div class="pa">${esc(info(s).parasha)}</div>` : ""}${ev}${sm}${who}</div>`;
+    cells += `<div class="c${s ? ' sh' : ''}${s && !s.isVacation && !names(s).length ? ' free' : ''}${ev ? ' hl' : ''}${sm ? ' ev' : ''}${k === tdy ? ' today' : ''}"${s ? ` data-open="${esc(s.id)}"` : ` data-day="${k}"`}><div class="g">${d}</div><div class="h">${esc(hday === 'א׳' ? 'א׳ ' + hmon.join(' ') : hday || '')}</div>${s ? `<div class="pa">${esc(info(s).parasha)}</div>` : ""}${ev}${sm}${who}</div>`;
   }
   const list = (DOC.shabbatot || []).filter((s) => s.dateStr.startsWith(MONTH)).sort((a, b) => (a.dateStr < b.dateStr ? -1 : 1));
   return `<div class="mh"><button data-mon="1" ${MONTH >= hi ? 'disabled' : ''} aria-label="החודש הבא">›</button>
