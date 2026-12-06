@@ -500,8 +500,9 @@ function openShabbat(id) {
     <div class="lbl">שבת ${esc(i.hd)} · ${g.getDate()} ב${GMONTHS[g.getMonth()]} ${g.getFullYear()}</div>
     <div class="par">${esc(i.parasha)}</div>${holHtml(s.dateStr)}
     <div class="meta">${i.candle ? `הדלקת נרות <b>${i.candle}</b> <small style="color:var(--muted)">(מה הלחץ? יש עוד פול זמן)</small>${i.havdala ? `<br>צאת השבת <b>${i.havdala}</b>` : ''} · <small>זמני ירושלים</small><br>` : ''}
-      ${s.isVacation ? '<b>אבא ואמא לא בבית השבת</b>' : n.length ? `זוכים: <b>${esc(joinNames(n))}</b>` : '<span style="color:var(--wine)">עוד מחכה לזוכים</span>'}</div>
+      ${s.isVacation ? '<b>אבא ואמא לא בבית השבת</b>' : n.length ? `זוכים: ${n.map((k) => `<b>${esc(k)}</b>${parentOf(k) ? ` <small>של ${esc(parentOf(k))}</small>` : ''}${!past && canRemove(k) && k !== me() ? ` <button class="btn small ghost" style="padding:0 8px;min-height:0" data-act="unreg" data-id="${esc(s.id)}" data-name="${esc(k)}" title="הסרה">✕</button>` : ''}`).join(' · ')}` : '<span style="color:var(--wine)">עוד מחכה לזוכים</span>'}</div>
     <div class="stack">${claimBtn(s).replace('btn small', 'btn')}
+      ${!past && !s.isVacation && n.length < MAX_COUPLES && regCandidates().length ? `<button class="btn ghost" data-act="reg" data-id="${esc(s.id)}">${isOrg() ? 'רישום זוכים אחרים' : 'רישום מהמשפחה שלנו'}</button>` : ''}
       ${past ? '' : `<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(googleCal(s))}" target="_blank" rel="noopener">הוספה ליומן גוגל</a>
       <button class="btn ghost" data-act="ics" data-id="${esc(s.id)}">קובץ ליומן (אייפון ואחרים)</button>`}
       <button class="btn ghost" data-act="dayadd" data-day="${esc(s.dateStr)}">+ אירוע משפחתי בתאריך הזה</button></div>
@@ -767,26 +768,73 @@ function unlock(then) {
   });
 }
 
+// רישום או ביטול של זוג אחד בשבת — בלי שמירה (applyCouple) — ושמירה אחת בסוף (saveChanges).
+function applyCouple(s, name, add) {
+  const c = COUPLES.find((x) => x.name === name);
+  // שם המשתתף ביומן: הראשון מהכינויים שכבר קיים ברשימת המשתתפים — כדי לא ליצור משתתף כפול
+  const existing = [...(c ? [c.key, ...c.alias] : [name])].find((a) => (DOC.participants || []).some((x) => x.name === a));
+  const pname = existing || (c ? c.key : name);
+  DOC.participants = DOC.participants || [];
+  let p = DOC.participants.find((x) => x.name === pname);
+  if (!p && add) { p = { id: 'p_' + Date.now() + '_' + DOC.participants.length, name: pname, phone: '', email: '', _u: Date.now() }; DOC.participants.push(p); }
+  const aliases = c ? c.alias : [name];
+  const nm = (s.assignedNames || []).filter((n) => !aliases.includes(String(n).trim()));
+  const ids = (s.assignedIds || []).filter((x) => { const pp = DOC.participants.find((q) => q.id === x); return !pp || !aliases.includes(pp.name); });
+  if (add) { nm.push(pname); ids.push(p.id); }
+  Object.assign(s, { assignedNames: nm, assignedIds: ids, _sig: nm.join('|'), _u: Date.now() });
+  return pname;
+}
+async function saveChanges(s, lines, okMsg) {
+  const par = info(s).parasha;
+  DOC.log = [...lines.map((t, i) => ({ id: 'l_' + Date.now() + '_' + i, at: Date.now(), who: me(), text: `פרשת ${par}: ${t}` })), ...(DOC.log || [])].slice(0, 100);
+  render();
+  try { const merged = await api.save({ participants: DOC.participants, shabbatot: realShabbatot(), deleted: DOC.deleted || {}, log: DOC.log, access: DOC.access }); if (merged && merged.shabbatot) DOC = addFuture(Object.assign(merged, { extra: DOC.extra })); render(); toast(okMsg); }
+  catch (e) { toast('השמירה נכשלה — נסו שוב'); }
+}
 async function change(id, add) {
   if (!me()) return chooseMe(() => change(id, add));
   if (!unlocked()) return unlock(() => change(id, add));
   const s = DOC.shabbatot.find((x) => x.id === id); if (!s) return;
-  const c = COUPLES.find((x) => x.name === me());
-  // שם המשתתף ביומן: הראשון מהכינויים שכבר קיים ברשימת המשתתפים — כדי לא ליצור משתתף כפול
-  const existing = c && [c.key, ...c.alias].find((a) => (DOC.participants || []).some((x) => x.name === a));
-  const pname = existing || (c ? c.key : me());
-  let p = (DOC.participants || []).find((x) => x.name === pname);
-  if (!p && add) { p = { id: 'p_' + Date.now() + '_0', name: pname, phone: '', email: '', _u: Date.now() }; DOC.participants.push(p); }
-  const myAliases = c ? c.alias : [me()];
-  let nm = (s.assignedNames || []).filter((n) => !myAliases.includes(String(n).trim()));
-  let ids = (s.assignedIds || []).filter((x) => { const pp = DOC.participants.find((q) => q.id === x); return !pp || !myAliases.includes(pp.name); });
-  if (add) { nm.push(pname); ids.push(p.id); }
-  Object.assign(s, { assignedNames: nm, assignedIds: ids, _sig: nm.join('|'), _u: Date.now() });
-  const par = info(s).parasha;
-  DOC.log = [{ id: 'l_' + Date.now(), at: Date.now(), who: me(), text: `פרשת ${par}: ${add ? '+' : '−'} ${pname}` }, ...(DOC.log || [])].slice(0, 100);
-  render();
-  try { const merged = await api.save({ participants: DOC.participants, shabbatot: realShabbatot(), deleted: DOC.deleted || {}, log: DOC.log, access: DOC.access }); if (merged && merged.shabbatot) DOC = addFuture(Object.assign(merged, { extra: DOC.extra })); render(); toast(add ? 'נרשמתם. תודה, אבא ואמא ישמחו!' : 'בוטל'); }
-  catch (e) { toast('השמירה נכשלה — נסו שוב'); }
+  const pname = applyCouple(s, me(), add);
+  await saveChanges(s, [`${add ? '+' : '−'} ${pname}`], add ? 'נרשמתם. תודה, אבא ואמא ישמחו!' : 'בוטל');
+}
+
+// ── רישום אחרים (6.12, אלחנן): "ראש משפחה את שלו. המארגן גם את של כל השאר" ──
+// ראש משפחה = אחד מזוגות האחים (COUPLES): רושם ומבטל את הילדים שלו מהדור הבא. המארגן: כל אחד.
+const isHead = () => COUPLES.some((c) => c.name === me());
+function regCandidates() {
+  if (isOrg()) return [{ g: 'האחים', list: COUPLES.map((c) => c.name) }, ...COUPLES.map((c) => ({ g: 'הדור הבא של ' + c.name, list: kidsList().filter((k) => k.parent === c.name).map((k) => k.name) }))].filter((x) => x.list.length);
+  if (isHead()) { const l = kidsList().filter((k) => k.parent === me()).map((k) => k.name); return l.length ? [{ g: 'הדור הבא שלנו', list: l }] : []; }
+  return [];
+}
+const canRemove = (n) => isOrg() || n === me() || (isHead() && parentOf(n) === me());
+function registerOthers(id) {
+  if (!unlocked()) return unlock(() => registerOthers(id));
+  const s = DOC.shabbatot.find((x) => x.id === id); if (!s) return;
+  const taken = names(s), room = MAX_COUPLES - taken.length;
+  if (room <= 0) return toast('בשבת הזו כבר רשומים ' + MAX_COUPLES + ' זוגות');
+  const groups = regCandidates().map((x) => ({ g: x.g, list: x.list.filter((n) => !taken.includes(n)) })).filter((x) => x.list.length);
+  if (!groups.length) return toast('אין את מי להוסיף');
+  const box = (n) => `<label class="lbl" style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:1rem;color:var(--ink)"><input type="checkbox" data-reg="${esc(n)}" style="width:auto;height:auto;margin:0">${esc(n)}${parentOf(n) ? ` <small style="color:var(--muted)">של ${esc(parentOf(n))}</small>` : ''}</label>`;
+  const m = sheet(`<h3>${isOrg() ? 'רישום זוכים' : 'רישום מהמשפחה שלנו'}</h3><div class="lbl">אפשר לבחור עד ${room} ${room === 1 ? 'זוג' : 'זוגות'}</div>
+    <div style="max-height:50vh;overflow-y:auto">${groups.map((x) => `<div class="lbl" style="margin-top:10px">${esc(x.g)}</div>${x.list.map(box).join('')}`).join('')}</div>`, (mm) => {
+    const pick = [...mm.querySelectorAll('[data-reg]:checked')].map((x) => x.dataset.reg);
+    if (!pick.length) { toast('לא נבחר אף זוג'); return false; }
+    if (pick.length > room) { toast('אפשר עד ' + room); return false; }
+    const lines = pick.map((n) => '+ ' + applyCouple(s, n, true) + ' (רשם: ' + me() + ')');
+    saveChanges(s, lines, pick.length === 1 ? 'נרשם' : 'נרשמו ' + pick.length + ' זוגות');
+  });
+  m.querySelectorAll('[data-reg]').forEach((x) => x.addEventListener('change', () => {
+    const n = m.querySelectorAll('[data-reg]:checked').length;
+    if (n > room) { x.checked = false; toast('אפשר עד ' + room); }
+  }));
+}
+async function removeOther(id, name) {
+  if (!unlocked()) return unlock(() => removeOther(id, name));
+  const s = DOC.shabbatot.find((x) => x.id === id); if (!s || !canRemove(name)) return;
+  if (!confirm('להסיר את ' + name + ' מהשבת הזו?')) return;
+  const pname = applyCouple(s, name, false);
+  await saveChanges(s, ['− ' + pname + ' (הסיר: ' + me() + ')'], 'הוסר');
 }
 
 document.addEventListener('click', (e) => {
@@ -811,6 +859,8 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.act === 'who') chooseMe();
   else if (b.dataset.act === 'claim') change(b.dataset.id, true);
   else if (b.dataset.act === 'drop') change(b.dataset.id, false);
+  else if (b.dataset.act === 'reg') registerOthers(b.dataset.id);
+  else if (b.dataset.act === 'unreg') removeOther(b.dataset.id, b.dataset.name);
   else if (b.dataset.calv) { CALV = b.dataset.calv; ls.set('rota_calv', CALV); render(); }
   else if (b.dataset.mon) { MONTH = shiftMonth(MONTH || today().slice(0, 7), +b.dataset.mon); render.keep = true; render(); }
   else if (b.dataset.act === 'ics') { const s = DOC.shabbatot.find((x) => x.id === b.dataset.id); if (s) downloadIcs([s], 'shabbat-' + s.dateStr + '.ics'); }
