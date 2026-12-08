@@ -498,7 +498,7 @@ function openShabbat(id) {
   const past = s.dateStr < today();
   m.innerHTML = `<div class="sheet det" role="dialog">
     <div class="lbl">שבת ${esc(i.hd)} · ${g.getDate()} ב${GMONTHS[g.getMonth()]} ${g.getFullYear()}</div>
-    <div class="par">${esc(i.parasha)}</div>${holHtml(s.dateStr)}
+    <div class="par">${esc(i.parasha)}</div>${holHtml(s.dateStr)}${dayEvHtml(s.dateStr)}
     <div class="meta">${i.candle ? `הדלקת נרות <b>${i.candle}</b> <small style="color:var(--muted)">(מה הלחץ? יש עוד פול זמן)</small>${i.havdala ? `<br>צאת השבת <b>${i.havdala}</b>` : ''} · <small>זמני ירושלים</small><br>` : ''}
       ${s.isVacation ? '<b>אבא ואמא לא בבית השבת</b>' : n.length ? `זוכים: ${n.map((k) => `<b>${esc(k)}</b>${parentOf(k) ? ` <small>של ${esc(parentOf(k))}</small>` : ''}${!past && canRemove(k) && k !== me() ? ` <button class="btn small ghost" style="padding:0 8px;min-height:0" data-act="unreg" data-id="${esc(s.id)}" data-name="${esc(k)}" title="הסרה">✕</button>` : ''}`).join(' · ')}` : '<span style="color:var(--wine)">עוד מחכה לזוכים</span>'}</div>
     <div class="stack">${claimBtn(s).replace('btn small', 'btn')}
@@ -509,7 +509,10 @@ function openShabbat(id) {
     ${isOrg() && !past ? `<div class="org"><div class="lbl">למארגן</div><div class="stack"><button class="btn ghost" data-act="vac" data-id="${esc(s.id)}">${s.isVacation ? 'ביטול: אבא ואמא כן בבית' : 'סימון: אבא ואמא לא בבית'}</button></div></div>` : ''}
     <div class="acts" style="margin-top:12px"><button class="btn ghost" data-cancel>סגירה</button></div></div>`;
   document.body.appendChild(m);
-  m.addEventListener('click', (e) => { if (e.target === m || e.target.hasAttribute('data-cancel') || e.target.closest('[data-act]')) m.remove(); });
+  m.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-dsim]'); if (d) { m.remove(); return editSimcha(d.dataset.dsim); }
+    if (e.target === m || e.target.hasAttribute('data-cancel') || e.target.closest('[data-act]')) m.remove();
+  });
 }
 
 async function setVacation(id, v) {
@@ -677,6 +680,28 @@ function editKid(id, presetName, presetParent) {
 }
 
 const addOnDay = (k) => editSimcha('', { date: k, hd: (DAYS[k] || {}).hd || '', kind: 'event' });
+// 8.12 אלחנן: לחיצה על יום שיש בו כבר אירוע מציגה קודם את האירועים, עם אפשרות להוסיף עוד. יום ריק — ישר להוספה.
+const dayEvents = (k) => EX().simchas.filter((x) => occurrences(x, k, k).length);
+const dayEvHtml = (k) => {
+  const xs = dayEvents(k); if (!xs.length) return '';
+  return `<div class="list" style="margin:10px 0">${xs.map((x) => `<div class="it" style="grid-template-columns:34px minmax(0,1fr)${canEdit(x) ? ';cursor:pointer' : ''}" ${canEdit(x) ? `data-dsim="${esc(x.id)}"` : ''}>
+    <div style="font-size:24px;text-align:center">${kindOf(x.kind)[1]}</div>
+    <div><div class="p">${esc(x.title)}</div>${x.note ? `<span class="n" style="font-size:13px;color:var(--ink2)">${esc(x.note)}</span>` : ''}${canEdit(x) ? '<span class="tag" style="display:block">לחיצה לעריכה</span>' : ''}</div></div>`).join('')}</div>`;
+};
+function openDay(k) {
+  if (!dayEvents(k).length) return addOnDay(k);
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet det" role="dialog">
+    <div class="lbl">${esc(fmtDate(k))}</div>${holHtml(k)}
+    ${dayEvHtml(k)}
+    <div class="stack"><button class="btn" data-act="dayadd" data-day="${esc(k)}">+ אירוע נוסף בתאריך הזה</button></div>
+    <div class="acts" style="margin-top:12px"><button class="btn ghost" data-cancel>סגירה</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-dsim]'); if (d) { m.remove(); return editSimcha(d.dataset.dsim); }
+    if (e.target === m || e.target.hasAttribute('data-cancel') || e.target.closest('[data-act]')) m.remove();
+  });
+}
 function editSimcha(id, p) {
   p = p || {};
   const x = id && EX().simchas.find((y) => y.id === id);
@@ -841,7 +866,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) {
     const sm = e.target.closest('[data-simcha]'); if (sm && !e.target.closest('.modal')) return editSimcha(sm.dataset.simcha);
-    const dd = e.target.closest('[data-day]'); if (dd && !e.target.closest('.modal')) return addOnDay(dd.dataset.day);
+    const dd = e.target.closest('[data-day]'); if (dd && !e.target.closest('.modal')) return openDay(dd.dataset.day);
     const o = e.target.closest('[data-open]'); if (o && !e.target.closest('a')) openShabbat(o.dataset.open); return;
   }
   if (b.id === 'n-home') { TAB = 'home'; render(); }
