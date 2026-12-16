@@ -372,7 +372,7 @@ const MAX_COUPLES = 3;
 const isSiblingName = (n) => COUPLES.some((c) => c.alias.includes(String(n).trim()));
 // הדור הבא: כל משתתף ביומן שאינו אח/אחות או בן/בת זוג שלהם, ולא "אבא ואמא"
 const nextGen = () => [...new Set([...(DOC.participants || []).map((p) => String(p.name).trim()), ...kidsList().map((k) => k.name)])]
-  .filter((n) => n && !isSiblingName(n) && !/^אבא ואמא/.test(n)).sort((a, b) => a.localeCompare(b, 'he'));
+  .filter((n) => n && !isSiblingName(n) && !/^אבא ואמא/.test(n) && (parentOf(n) || !EX().deleted[hideKey(n)])).sort((a, b) => a.localeCompare(b, 'he'));
 
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
@@ -695,7 +695,7 @@ function fam() {
   const groups = COUPLES.map((c) => {
     const ks = kidsOf(c.name);
     return acc('kids|' + c.name, c.name, ks.length === 1 ? 'זוג אחד' : ks.length ? ks.length + ' זוגות' : 'עוד אין', `<div class="list"><div class="it" style="grid-template-columns:minmax(0,1fr) auto;align-items:start">
-      <div>${ks.length ? ks.map((k, i) => `<div class="n" style="padding:3px 0">${org ? `<button class="me" style="display:inline;margin:0;font-size:15px;color:var(--ink);text-decoration:none" data-kid="${esc(k.id)}">${esc(k.name)} ✎</button>${i ? `<button class="me" style="display:inline;margin:0 6px;font-size:14px;text-decoration:none" title="להקדים" data-kup="${esc(k.id)}">▲</button>` : ''}` : esc(k.name)}</div>`).join('') : '<div class="n open">עוד אין זוגות</div>'}</div>
+      <div>${ks.length ? ks.map((k, i) => `<div class="n" style="padding:3px 0;display:flex;align-items:center">${org ? `<button class="me" style="display:block;margin:0;margin-inline-end:auto;text-align:start;font-size:15px;color:var(--ink);text-decoration:none" data-kid="${esc(k.id)}">${esc(k.name)} ✎</button>${i ? `<button class="me" style="display:inline;margin:0 6px;font-size:14px;text-decoration:none" title="להקדים" data-kup="${esc(k.id)}">▲</button>` : ''}<button class="me" style="display:inline;margin:0 2px;padding:4px 8px;font-size:15px;color:var(--wine);text-decoration:none" title="מחיקה" aria-label="מחיקת ${esc(k.name)}" data-kidrm="${esc(k.name)}">✕</button>` : esc(k.name)}</div>`).join('') : '<div class="n open">עוד אין זוגות</div>'}</div>
       ${org ? `<button class="btn small ghost" data-kidadd="${esc(c.name)}">+ זוג</button>` : ''}</div></div>`, c.name === mine);
   }).join('');
   const loose = nextGen().filter((n) => !parentOf(n));
@@ -704,8 +704,24 @@ function fam() {
   ${simHtml || '<div class="list"><p class="note">עוד אין שמחות ברשימה. ימי הולדת, ימי נישואין, מסיבת חנוכה — הוסיפו כאן.</p></div>'}
   <div class="sec"><h2>הדור הבא, לפי הורים</h2></div>
   ${groups}
-  ${loose.length ? `<div class="sec"><h2>עוד לא משויכים להורים</h2></div><div class="list">${loose.map((n) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(n)}</span>${org ? `<button class="btn small ghost" data-kidname="${esc(n)}">שיוך</button>` : ''}</div>`).join('')}</div>` : ''}
-  <p class="note">${org ? 'לחיצה על שם פותחת עריכה: שינוי שם, העברה להורים אחרים או מחיקה. ▲ מקדים זוג ברשימה (מהגדול לקטן).' : 'את רשימת הדור הבא מעדכנים אלחנן וחיה ואבי ואלה. שמחה — כל אחד יכול להוסיף, ולערוך את מה שהוסיף.'}</p>`;
+  ${loose.length ? `<div class="sec"><h2>עוד לא משויכים להורים</h2></div><div class="list">${loose.map((n) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(n)}</span>${org ? `<span style="display:flex;gap:6px"><button class="btn small ghost" data-kidname="${esc(n)}">שיוך</button><button class="btn small ghost" style="color:var(--wine)" data-kidrm="${esc(n)}">מחיקה</button></span>` : ''}</div>`).join('')}</div>` : ''}
+  <p class="note">${org ? 'לחיצה על שם פותחת עריכה: שינוי שם, או העברה להורים אחרים. ✕ מוחק זוג מהרשימה. ▲ מקדים זוג ברשימה (מהגדול לקטן).' : 'את רשימת הדור הבא מעדכנים אלחנן וחיה ואבי ואלה. שמחה — כל אחד יכול להוסיף, ולערוך את מה שהוסיף.'}</p>`;
+}
+
+// 16.12 אלחנן: מחיקת זוג מהדור הבא — גם משויך וגם לא משויך. משתתף ביומן המשותף לא נמחק משם (היסטוריה וטלפון נשמרים),
+// אלא מסומן כמוסתר ב-extra.deleted, כדי שלא יחזור לרשימת "לא משויכים". הוספה מחדש לזוג הורים מחזירה אותו.
+const hideKey = (n) => 'hide_' + String(n).trim();
+function removeKid(name) {
+  name = String(name).trim();
+  const next = upcoming().find((s) => names(s).includes(name));
+  if (next) return toast(`${name} רשומים לשבת ${info(next).parasha}. קודם מסירים אותם משם`);
+  if (!confirm(`למחוק את ${name} מרשימת הדור הבא?`)) return;
+  saveExtra((x) => {
+    const now = Date.now();
+    for (const k of x.kids.filter((y) => String(y.name).trim() === name)) x.deleted[k.id] = now;
+    x.kids = x.kids.filter((y) => String(y.name).trim() !== name);
+    x.deleted[hideKey(name)] = now;
+  }, 'נמחק');
 }
 
 async function saveExtra(mut, ok) {
@@ -735,7 +751,7 @@ function editKid(id, presetName, presetParent) {
     }, 'נשמר');
   });
   const del = m.querySelector('[data-kdel]');
-  if (del) del.addEventListener('click', (e) => { e.stopPropagation(); m.remove(); saveExtra((x) => { x.kids = x.kids.filter((y) => y.id !== k.id); x.deleted[k.id] = Date.now(); }, 'נמחק'); });
+  if (del) del.addEventListener('click', (e) => { e.stopPropagation(); m.remove(); removeKid(k.name); });
 }
 
 const addOnDay = (k) => editSimcha('', { date: k, hd: (DAYS[k] || {}).hd || '', kind: 'event' });
@@ -934,6 +950,7 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'n-fam' || b.dataset.go === 'fam') { TAB = 'fam'; render(); }
   else if (b.dataset.act === 'simadd') editSimcha('');
   else if (b.dataset.act === 'dayadd') addOnDay(b.dataset.day);
+  else if (b.dataset.kidrm) removeKid(b.dataset.kidrm);
   else if (b.dataset.kup) moveKidUp(b.dataset.kup);
   else if (b.dataset.kid) editKid(b.dataset.kid);
   else if (b.dataset.kidadd) editKid('', '', b.dataset.kidadd);
