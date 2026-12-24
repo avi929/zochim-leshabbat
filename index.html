@@ -966,7 +966,12 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.calv) { CALV = b.dataset.calv; ls.set('rota_calv', CALV); render(); }
   else if (b.dataset.mon) { MONTH = shiftMonth(MONTH || today().slice(0, 7), +b.dataset.mon); render.keep = true; render(); }
   else if (b.dataset.act === 'ics') { const s = DOC.shabbatot.find((x) => x.id === b.dataset.id); if (s) downloadIcs([s], 'shabbat-' + s.dateStr + '.ics'); }
-  else if (b.dataset.act === 'icsmine') downloadIcs(upcoming().filter((s) => names(s).includes(me())), 'zochim-leshabbat.ics');
+  else if (b.dataset.act === 'icsmine') {
+    // 24.12 אלחנן: אישור עם מספר השבתות לפני ההוספה המרוכזת — היו פניות על יומן שהתמלא
+    const l = upcoming().filter((s) => names(s).includes(me()));
+    if (!l.length) return;
+    if (confirm((l.length === 1 ? 'שבת אחת תתווסף' : l.length + ' שבתות יתווספו') + ' ליומן בטלפון, כל אחת עם התראה יום לפני.\nמי שכבר הוסיף בעבר עלול לקבל אותן פעמיים.\n\nלהמשיך?')) downloadIcs(l, 'zochim-leshabbat.ics');
+  }
   else if (b.dataset.act === 'vac') { const s = DOC.shabbatot.find((x) => x.id === b.dataset.id); if (s) setVacation(s.id, !s.isVacation); }
 });
 
